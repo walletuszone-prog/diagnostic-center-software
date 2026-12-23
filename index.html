@@ -56,10 +56,12 @@ a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-wei
 <div id="signupFields" style="display:none">
 <label>আপনার নাম*</label><input id="aName" autocomplete="name" maxlength="80">
 <label>ক্লিনিক / ডায়াগনস্টিক সেন্টারের নাম*</label><input id="aClinic" maxlength="120">
+<label>ক্লিনিক কোড (Clinic Admin দিলে — স্টাফদের জন্য)</label><input id="aClinicCode" maxlength="60" placeholder="যেমন: main-clinic" style="text-transform:lowercase">
 <label>আপনার ভূমিকা (Role)*</label><select id="aRole">
-<option value="admin">👑 অ্যাডমিন / মালিক</option><option value="manager">🧑‍💼 ম্যানেজার</option>
+<option value="manager">🧑‍💼 ম্যানেজার</option>
 <option value="reception">🧾 রিসেপশন</option><option value="doctor">👨‍⚕️ ডাক্তার</option>
-<option value="nurse">👩‍⚕️ নার্স</option><option value="partner">🤝 পার্টনার / শেয়ারহোল্ডার</option></select></div>
+<option value="nurse">👩‍⚕️ নার্স</option><option value="partner">🤝 পার্টনার / শেয়ারহোল্ডার</option></select>
+<p class="muted">🔒 নিরাপত্তা: অ্যাডমিন হিসেবে কেউ সরাসরি সাইনআপ করতে পারবে না। নতুন অ্যাকাউন্ট <b>অপেক্ষমাণ (Pending)</b> থাকবে — আপনার ক্লিনিকের Admin অনুমোদন দিলেই শুধু ডেটা দেখা যাবে।</p></div>
 <label>ইমেইল*</label><input id="aEmail" type="email" autocomplete="email" required maxlength="120">
 <label>পাসওয়ার্ড*</label><input id="aPass" type="password" autocomplete="current-password" required oninput="passStrength()">
 <div class="strength"><div id="strengthBar"></div></div><p class="muted" id="strengthTxt"></p>
@@ -83,6 +85,17 @@ a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-wei
 <label>আবার লিখুন*</label><input id="rPass2" type="password" autocomplete="new-password">
 <div id="resetMsg" style="min-height:22px;text-align:center;font-weight:600;margin:8px 0"></div>
 <button style="width:100%;font-size:16px;padding:13px" onclick="setNewPassword()">✅ পাসওয়ার্ড বদলান</button></div>
+<div id="pendingBox" style="display:none">
+<h3 style="text-align:center" id="pendingTitle">⏳ অনুমোদনের অপেক্ষায়</h3>
+<p class="muted" style="text-align:center;margin-bottom:12px" id="pendingText"></p>
+<div id="setupBox" style="display:none">
+<label>👑 মালিকের একবারের Super Admin সেটআপ কোড</label>
+<input id="setupCode" autocomplete="off" placeholder="DC-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase">
+<div id="setupMsg" style="min-height:22px;text-align:center;font-weight:600;margin:8px 0"></div>
+<button style="width:100%;font-size:16px;padding:13px" onclick="claimSuperAdmin()">👑 Super Admin হিসেবে সেটআপ করুন</button>
+<p class="muted" style="text-align:center;margin-top:8px">এই কোড শুধু ক্লিনিকের মালিকের কাছে থাকে, একবার ব্যবহার হলেই চিরতরে বন্ধ হয়ে যায়।</p></div>
+<button class="alt" style="width:100%;margin-top:10px" onclick="refreshApproval()">🔄 অনুমোদন হয়েছে কিনা আবার দেখুন</button>
+<button class="danger" style="width:100%;margin-top:6px" onclick="logout()">🚪 লগআউট</button></div>
 <p class="muted" style="text-align:center;margin-top:14px">🔒 আপনার ডেটা সুরক্ষিত — শুধু আপনার ক্লিনিকের অ্যাকাউন্টেই দেখা যাবে।<br>৩০ মিনিট নিষ্ক্রিয় থাকলে অটো লগআউট হবে।</p>
 </div></div>
 <div id="demoBanner">⚠️ ডেমো মোড: Supabase CONFIG দেওয়া হয়নি — ডেটা শুধু এই ব্রাউজারেই থাকবে। আসল ব্যবহারের আগে README অনুযায়ী Supabase যুক্ত করুন।</div>
@@ -214,6 +227,31 @@ a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-wei
 <button onclick="downloadBackup()">⬇️ ব্যাকআপ ডাউনলোড</button>
 <label style="display:inline-block;margin-left:10px">রিস্টোর: <input type="file" accept=".json" onchange="restoreBackup(event)" style="width:auto"></label></div></section>
 
+<!-- SAAS / PLATFORM SUPER ADMIN -->
+<section id="saas" class="tab"><h2>👑 SaaS Super Admin — সব ক্লিনিক নিয়ন্ত্রণ</h2>
+<div class="grid" id="saasStats"></div>
+<div class="card"><h3>➕ নতুন ক্লিনিক / ডায়াগনস্টিক সেন্টার তৈরি + Admin অ্যাক্সেস</h3><div class="row">
+<div><label>ক্লিনিকের নাম*</label><input id="sName" placeholder="যেমন: সেবা ডায়াগনস্টিক সেন্টার"></div>
+<div><label>ক্লিনিক কোড (slug)*</label><input id="sSlug" placeholder="seba-diagnostic" style="text-transform:lowercase"></div>
+<div><label>Clinic Admin ইমেইল*</label><input id="sAdminEmail" type="email" placeholder="admin@clinic.com"></div>
+<div><label>প্ল্যান</label><select id="sPlan" onchange="saasPlanUI()"><option value="monthly">📅 মাসিক (Monthly)</option><option value="permanent">♾️ পার্মানেন্ট / Lifetime</option><option value="trial">🆓 ট্রায়াল</option></select></div>
+<div><label>মেয়াদ (মাস)</label><input id="sMonths" type="number" value="1" min="1"></div>
+<div><label>মাসিক ফি ৳</label><input id="sFee" type="number" value="0" min="0"></div></div>
+<label>পেমেন্ট নোট</label><input id="sNote" placeholder="বিকাশ/ব্যাংক, ট্রানজেকশন নম্বর, কে দিলেন…">
+<button onclick="createClinic()">✅ ক্লিনিক তৈরি + Admin অ্যাক্সেস দিন</button>
+<p class="muted">Admin ইমেইল আগে সাইনআপ করা থাকলে সাথে সাথে অ্যাক্সেস পাবেন; না থাকলে ওই ইমেইল দিয়ে সাইনআপ করলেই অটো Clinic Admin হবেন। স্টাফরা ক্লিনিক কোড দিয়ে সাইনআপ করে Clinic Admin-এর অনুমোদনের অপেক্ষায় থাকবেন।</p>
+<div id="saasMsg" style="font-weight:600;margin-top:8px"></div></div>
+<div class="card"><h3>🏥 সব ক্লিনিক — সাবস্ক্রিপশন নিয়ন্ত্রণ</h3>
+<button class="alt small" onclick="renderSaas()">🔄 রিফ্রেশ</button>
+<div id="clinicsList" style="margin-top:10px"></div></div></section>
+
+<!-- USERS / APPROVAL (Super Admin only) -->
+<section id="users" class="tab"><h2>👑 ইউজার অনুমোদন (Clinic Admin / Super Admin)</h2>
+<div class="card"><h3>স্টাফ অ্যাকাউন্টসমূহ</h3>
+<p class="muted">নতুন সাইনআপ অপেক্ষমাণ থাকে — অনুমোদন না দিলে সে কোনো রোগীর ডেটা দেখতে পাবে না। ভূমিকা বদল, অনুমোদন বাতিল ও নিষ্ক্রিয় করা এখান থেকে করুন।</p><br>
+<button class="alt small" onclick="renderUsers()">🔄 রিফ্রেশ</button>
+<div id="usersList" style="margin-top:10px"></div></div></section>
+
 <!-- EMERGENCY -->
 <section id="emergency" class="tab"><h2>🚨 ইমার্জেন্সি টোকেন</h2>
 <div class="card" style="border-color:#ef4444"><h3>জরুরি অবস্থা — টোকেন তৈরি করুন (ডাক্তার/অ্যাডমিন/ম্যানেজার সবাই সতর্কবার্তা দেখবেন)</h3><div class="row">
@@ -258,9 +296,9 @@ v.discount=v.discount||0;v.discountPct=v.discountPct||0;v.referredBy=v.referredB
 if(v.paid&&!db.payments.some(p=>p.visitId===v.id))db.payments.push({id:'legacy'+v.id,visitId:v.id,date:v.date,time:v.date,amount:v.paid,type:'অগ্রিম (Advance)',method:'নগদ (Cash)',txn:'',by:''})});
 db.testOrders.forEach(o=>{o.testItems=o.testItems||(o.tests||[]).map(n=>{let t=db.tests.find(x=>x.name===n);return{name:n,price:t?t.price:0,cost:t?t.cost:0,category:t?t.category:''}})});
 function save(){localStorage.setItem('diagDB',JSON.stringify(db));render();queueSync()}
-const tabs=[['dashboard','📊 ড্যাশবোর্ড'],['reception','🧾 রিসেপশন'],['doctor','👨‍⚕️ ডাক্তার'],['nurse','👩‍⚕️ নার্স'],['report','🧪 রিপোর্ট'],['billing','🧾 বিলিং'],['accounts','💰 হিসাব'],['partner','🤝 পার্টনার'],['emergency','🚨 ইমার্জেন্সি']];
+const tabs=[['dashboard','📊 ড্যাশবোর্ড'],['reception','🧾 রিসেপশন'],['doctor','👨‍⚕️ ডাক্তার'],['nurse','👩‍⚕️ নার্স'],['report','🧪 রিপোর্ট'],['billing','🧾 বিলিং'],['accounts','💰 হিসাব'],['partner','🤝 পার্টনার'],['saas','👑 SaaS Admin'],['users','👑 ইউজার অনুমোদন'],['emergency','🚨 ইমার্জেন্সি']];
 $('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('');
-function show(id){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));window.scrollTo(0,0);if(id==='users'&&typeof renderUsers==='function')renderUsers();if(id==='saas'&&typeof renderSaas==='function')renderSaas()}
 /* ---- multi-test checkbox pickers ---- */
 const sel={rec:new Set(),doc:new Set()};
 function renderTestPicker(which){
@@ -537,14 +575,16 @@ function printVoucher(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value
 const clean=s=>String(s??'').replace(/[<>"'`]/g,'').trim().slice(0,500);
 const sbReady=()=>!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase);
 let sb=null;if(sbReady())sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-let currentUser=null,authIsSignup=false,formOpenedAt=Date.now(),captchaAns=0,syncTimer=null,realtimeCh=null,lastActivity=Date.now();
-const ROLE_TABS={admin:['dashboard','reception','doctor','nurse','report','billing','accounts','partner','emergency'],
+let currentUser=null,clinicOwnerId=null,currentClinicId=null,currentClinic=null,allClinics=[],authIsSignup=false,formOpenedAt=Date.now(),captchaAns=0,syncTimer=null,realtimeCh=null,lastActivity=Date.now();
+const PUBLIC_ROLES=['manager','reception','doctor','nurse','partner'];
+const ROLE_TABS={super_admin:['saas','dashboard','reception','doctor','nurse','report','billing','accounts','partner','users','emergency'],
+ clinic_admin:['dashboard','reception','doctor','nurse','report','billing','accounts','partner','users','emergency'],
  manager:['dashboard','reception','doctor','nurse','report','billing','accounts','partner','emergency'],
  reception:['dashboard','reception','report','billing','emergency'],
  doctor:['dashboard','doctor','report','emergency'],
  nurse:['dashboard','nurse','emergency'],
  partner:['dashboard','partner','accounts']};
-const ROLE_BN={admin:'👑 অ্যাডমিন',manager:'🧑‍💼 ম্যানেজার',reception:'🧾 রিসেপশন',doctor:'👨‍⚕️ ডাক্তার',nurse:'👩‍⚕️ নার্স',partner:'🤝 পার্টনার'};
+const ROLE_BN={super_admin:'👑 Platform Super Admin (SaaS মালিক)',clinic_admin:'👑 Clinic Admin',admin:'👑 অ্যাডমিন',manager:'🧑‍💼 ম্যানেজার',reception:'🧾 রিসেপশন',doctor:'👨‍⚕️ ডাক্তার',nurse:'👩‍⚕️ নার্স',partner:'🤝 পার্টনার'};
 function newCaptcha(){let a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);captchaAns=a+b;
  $('captchaLabel').textContent=`🤖 বট চেক: ${a} + ${b} = কত?`;$('aCaptcha').value='';formOpenedAt=Date.now()}
 function authMode(m){authIsSignup=(m==='signup');$('signupFields').style.display=authIsSignup?'block':'none';
@@ -577,10 +617,12 @@ async function submitAuth(ev){ev.preventDefault();
   if(sb){ /* ---- Supabase mode ---- */
    if(authIsSignup){
     let name=clean($('aName').value),clinic=clean($('aClinic').value),role=$('aRole').value;
+    if(!PUBLIC_ROLES.includes(role))role='reception'; /* admin কখনোই পাবলিক সাইনআপে নয় */
     if(!name||!clinic){authMsg('নাম ও ক্লিনিকের নাম দিন');return false}
-    let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,clinic,role}}});
+    let clinic_code=clean($('aClinicCode').value).toLowerCase();
+    let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,clinic,role,clinic_code}}});
     if(error)throw error;
-    if(!data.session){authMode('login');authMsg('📧 ইমেইলে কনফার্মেশন লিংক পাঠানো হয়েছে — লিংকে ক্লিক করে তারপর লগইন করুন',true);return false}
+    if(!data.session){authMode('login');authMsg('📧 ইমেইল কনফার্ম করুন, তারপর লগইন করুন। Clinic Admin হলে অটো অ্যাক্সেস, স্টাফ হলে Admin অনুমোদনের অপেক্ষায় থাকবে।',true);return false}
     await enterApp(userFromSb(data.user),true);
    }else{
     let{data,error}=await sb.auth.signInWithPassword({email,password:pass});
@@ -591,26 +633,87 @@ async function submitAuth(ev){ev.preventDefault();
    let users={};try{users=JSON.parse(localStorage.getItem('diagUsers')||'{}')}catch(e){}
    if(authIsSignup){
     let name=clean($('aName').value),clinic=clean($('aClinic').value),role=$('aRole').value;
+    if(!PUBLIC_ROLES.includes(role))role='reception';
     if(!name||!clinic){authMsg('নাম ও ক্লিনিকের নাম দিন');return false}
     if(users[email]){authMsg('এই ইমেইলে অ্যাকাউন্ট আছে — লগইন করুন');return false}
-    users[email]={name,clinic,role,passHash:await sha256(pass)};
+    let first=Object.keys(users).length===0; /* ডেমো: প্রথম অ্যাকাউন্টই মালিক */
+    users[email]={name,clinic,role:first?'super_admin':role,approved:first,isSuper:first,active:true,passHash:await sha256(pass)};
     localStorage.setItem('diagUsers',JSON.stringify(users));
-    await enterApp({id:'demo:'+email,email,name,clinic,role},true);
+    await enterApp({id:'demo:'+email,email,name,clinic,role:users[email].role,approved:first,isSuper:first,active:true},true);
    }else{
     let u=users[email];
     if(!u||u.passHash!==await sha256(pass)){recordFail();authMsg('ইমেইল বা পাসওয়ার্ড ভুল (ডেমো মোডে আগে অ্যাকাউন্ট খুলুন)');newCaptcha();return false}
     localStorage.removeItem('diagLock');
-    await enterApp({id:'demo:'+email,email,name:u.name,clinic:u.clinic,role:u.role},false);
+    await enterApp({id:'demo:'+email,email,name:u.name,clinic:u.clinic,role:u.role,approved:u.approved===true,isSuper:u.isSuper===true,active:u.active!==false},false);
    }
   }
  }catch(err){authMsg('❌ '+(err.message||err));newCaptcha()}
  finally{$('authBtn').disabled=false}
  return false}
-function userFromSb(u){let m=u.user_metadata||{};return{id:u.id,email:u.email,name:m.name||u.email,clinic:m.clinic||'',role:m.role||'admin'}}
+function userFromSb(u){let m=u.user_metadata||{};let r=PUBLIC_ROLES.includes(m.role)?m.role:'reception';
+ return{id:u.id,email:u.email,name:m.name||u.email,clinic:m.clinic||'',role:r,approved:false,isSuper:false,active:true}}
 function audit(action){db.auditLog=db.auditLog||[];db.auditLog.push({action,by:currentUser?currentUser.name+' ('+(ROLE_BN[currentUser.role]||currentUser.role)+')':'',time:nowStr()});
  if(db.auditLog.length>500)db.auditLog=db.auditLog.slice(-500)}
+async function fetchProfile(user){
+ let{data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(error)throw new Error('profiles টেবিল পাওয়া যায়নি — আগে Supabase-এ supabase-security-v2.sql চালান ('+error.message+')');
+ if(!data){ /* trigger না থাকলে নিজে pending profile বানাও */
+   let ins=await sb.from('profiles').insert({id:user.id,email:user.email,name:user.name,clinic:user.clinic,role:user.role,approved:false,is_super_admin:false,active:true}).select().single();
+   if(ins.error)throw ins.error;data=ins.data}
+ return data}
+function showPending(user,profile,claimed,note){
+ currentUser=user;clinicOwnerId=null;
+ $('authOverlay').style.display='flex';$('authForm').style.display='none';
+ document.querySelector('.authTabs').style.display='none';$('forgotLink').style.display='none';
+ $('forgotBox').style.display='none';$('resetBox').style.display='none';
+ $('pendingBox').style.display='block';
+ $('setupBox').style.display=(!claimed&&sb)?'block':'none';
+ $('pendingTitle').textContent=profile&&profile.active===false?'⛔ অ্যাকাউন্ট নিষ্ক্রিয়':'⏳ অনুমোদনের অপেক্ষায়';
+ $('pendingText').innerHTML=note||('আপনার অ্যাকাউন্ট ('+esc(user.email)+') এখনো ক্লিনিকের মালিকের অনুমোদন পায়নি, তাই কোনো রোগীর ডেটা দেখা যাবে না। মালিক অনুমোদন দিলে নিচের বোতামে আবার দেখুন।'
+   +(!claimed&&sb?'<br><br>👑 আপনি ক্লিনিকের মালিক হলে নিচে একবারের সেটআপ কোড দিয়ে Super Admin সেটআপ করুন।':''))}
+async function claimSuperAdmin(){
+ let code=$('setupCode').value.trim(),m=$('setupMsg');
+ if(!code){m.textContent='সেটআপ কোড দিন';m.style.color='#fca5a5';return}
+ m.textContent='⏳ যাচাই হচ্ছে…';m.style.color='#bcd';
+ let{error}=await sb.rpc('claim_super_admin',{p_code:code});
+ if(error){m.textContent='❌ '+(error.message||error);m.style.color='#fca5a5';return}
+ m.textContent='✅ আপনি এখন Super Admin — ঢুকছেন…';m.style.color='#2dd4bf';$('setupCode').value='';
+ let{data}=await sb.auth.getSession();
+ if(data.session)await enterApp(userFromSb(data.session.user),false)}
+async function refreshApproval(){
+ if(sb){let{data}=await sb.auth.getSession();
+   if(data.session){await enterApp(userFromSb(data.session.user),false);return}}
+ else if(currentUser){let users={};try{users=JSON.parse(localStorage.getItem('diagUsers')||'{}')}catch(e){}
+   let u=users[currentUser.email];
+   if(u)await enterApp({...currentUser,role:u.role,approved:u.approved===true,isSuper:u.isSuper===true,active:u.active!==false},false)}}
 async function enterApp(user,isNew){
- currentUser=user;lastActivity=Date.now();
+ lastActivity=Date.now();
+ if(sb){ /* --- আসল নিরাপত্তা গেট: profiles টেবিলই সিদ্ধান্ত নেয় --- */
+   let profile;
+   try{profile=await fetchProfile(user)}
+   catch(e){showPending(user,null,true,'⚠️ '+esc(e.message));return}
+   user={...user,name:profile.name||user.name,clinic:profile.clinic||user.clinic,
+         role:profile.role,approved:profile.approved===true,clinicId:profile.clinic_id||null,
+         isSuper:profile.is_super_admin===true,active:profile.active!==false};
+   if(!user.approved||!user.active){
+     let claimed=true;
+     try{let r=await sb.rpc('super_admin_claimed');if(!r.error)claimed=r.data===true}catch(e){}
+     showPending(user,profile,claimed);return}
+   if(user.isSuper){clinicOwnerId=user.id;await loadClinics();
+     currentClinic=allClinics[0]||null;currentClinicId=currentClinic?.id||null}
+   else{
+     if(!user.clinicId){showPending(user,profile,true,'⚠️ আপনার অ্যাকাউন্ট কোনো ক্লিনিকে যুক্ত হয়নি। Platform Super Admin-কে বলুন ক্লিনিকে যুক্ত করতে, অথবা সঠিক ক্লিনিক কোড দিয়ে আবার সাইনআপ করুন।');return}
+     let{data:cl,error:ce}=await sb.from('clinics').select('*').eq('id',user.clinicId).maybeSingle();
+     if(ce||!cl){showPending(user,profile,true,'⚠️ ক্লিনিক পাওয়া যায়নি — supabase-security-v3-saas.sql চালানো হয়েছে কিনা দেখুন।');return}
+     currentClinic=cl;currentClinicId=cl.id;clinicOwnerId=cl.admin_id||null;
+     if(!clinicActive(cl)){showPending(user,profile,true,
+       `⛔ <b>${esc(cl.name)}</b>-এর সাবস্ক্রিপশন ${cl.status==='suspended'?'বন্ধ (Suspended)':'মেয়াদ শেষ'}।<br>নবায়ন (Renew) করতে Platform Super Admin-এর সাথে যোগাযোগ করুন। নবায়ন হলেই সব ডেটা আবার আগের মতো খুলবে — কোনো ডেটা মুছবে না।`);return}}
+ }else{ /* demo */
+   if(!user.approved||user.active===false){showPending(user,user,true,
+     '⏳ ডেমো মোড: আপনার অ্যাকাউন্ট মালিকের অনুমোদনের অপেক্ষায়। মালিক (প্রথম অ্যাকাউন্ট) লগইন করে 👑 ইউজার অনুমোদন ট্যাব থেকে অনুমোদন দিন।');return}
+   clinicOwnerId='demo-owner';currentClinicId='demo-clinic';currentClinic={id:'demo-clinic',name:user.clinic||'ডেমো ক্লিনিক',plan:'permanent',status:'active'}}
+ $('pendingBox').style.display='none';
+ currentUser=user;
  localStorage.setItem('diagSession',JSON.stringify(user));
  if(user.clinic&&(!db.clinic[0]||db.clinic[0].name==='আমার ডায়াগনস্টিক সেন্টার'))db.clinic[0]={...(db.clinic[0]||{}),name:user.clinic};
  if(sb)await loadFromDb(isNew);
@@ -622,23 +725,24 @@ async function enterApp(user,isNew){
  applyRoleTabs();save();
  if(sb)subscribeRealtime();
 }
-function applyRoleTabs(){let allowed=ROLE_TABS[currentUser?.role]||ROLE_TABS.admin;
+function applyRoleTabs(){let allowed=ROLE_TABS[currentUser?.role]||ROLE_TABS.reception;
  document.querySelectorAll('nav button').forEach(b=>b.style.display=allowed.includes(b.dataset.t)?'':'none');
  show(allowed[0])}
 async function logout(){audit('লগআউট');save();
  if(realtimeCh&&sb)sb.removeChannel(realtimeCh);
  if(sb)await sb.auth.signOut();
- currentUser=null;localStorage.removeItem('diagSession');
- $('authOverlay').style.display='flex';$('userBar').style.display='none';authMode('login')}
+ currentUser=null;clinicOwnerId=null;localStorage.removeItem('diagSession');
+ $('pendingBox').style.display='none';$('setupBox').style.display='none';
+ $('authOverlay').style.display='flex';$('userBar').style.display='none';backToLogin()}
 /* ---- Supabase data sync: whole app state as JSON in clinic_data ---- */
-function queueSync(){if(!sb||!currentUser)return;clearTimeout(syncTimer);
+function queueSync(){if(!sb||!currentUser||!currentUser.approved||!currentClinicId)return;clearTimeout(syncTimer);
  $('syncState').textContent='☁️ সেভ হচ্ছে…';syncTimer=setTimeout(syncToDb,800)}
 async function syncToDb(){if(!sb||!currentUser)return;
  let{error}=await sb.from('clinic_data').upsert(
-  {owner_id:currentUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+  {clinic_id:currentClinicId,owner_id:clinicOwnerId||currentUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'clinic_id'});
  $('syncState').textContent=error?('⚠️ সিঙ্ক হয়নি: '+error.message):'☁️ ডেটাবেসে সেভ হয়েছে ✓'}
 async function loadFromDb(isNew){
- let{data,error}=await sb.from('clinic_data').select('data').eq('owner_id',currentUser.id).maybeSingle();
+ if(!currentClinicId)return;let{data,error}=await sb.from('clinic_data').select('data').eq('clinic_id',currentClinicId).maybeSingle();
  if(error){$('syncState').textContent='⚠️ ডেটা লোড হয়নি: '+error.message;return}
  if(data&&data.data&&data.data.tests){db=data.data;migrateDb();render()}
  else await syncToDb(); /* first login: create row */
@@ -646,8 +750,8 @@ async function loadFromDb(isNew){
 function migrateDb(){db.version=2;db.prescriptions=db.prescriptions||[];db.nurseLogs=db.nurseLogs||[];
  db.payments=db.payments||[];db.emergencies=db.emergencies||[];db.auditLog=db.auditLog||[]}
 function subscribeRealtime(){if(!sb||!currentUser)return;
- realtimeCh=sb.channel('clinic-'+currentUser.id)
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'clinic_data',filter:'owner_id=eq.'+currentUser.id},
+ realtimeCh=sb.channel('clinic-'+(currentClinicId||currentUser.id))
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'clinic_data',filter:'clinic_id=eq.'+currentClinicId},
    payload=>{if(payload.new&&payload.new.data&&payload.new.data.tests){
      db=payload.new.data;migrateDb();localStorage.setItem('diagDB',JSON.stringify(db));render();
      $('syncState').textContent='☁️ অন্য ডিভাইস থেকে আপডেট এসেছে ✓'}})
@@ -656,11 +760,163 @@ function subscribeRealtime(){if(!sb||!currentUser)return;
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>lastActivity=Date.now(),{passive:true}));
 setInterval(()=>{if(currentUser&&Date.now()-lastActivity>30*60*1000){alert('🔒 ৩০ মিনিট নিষ্ক্রিয় থাকায় অটো লগআউট হয়েছে');logout()}},60000);
 
+/* ---- 👑 Super Admin approval panel ---- */
+async function renderUsers(){
+ let box=$('usersList');if(!box)return;
+ if(!currentUser||!(currentUser.isSuper||currentUser.role==='clinic_admin')){box.innerHTML='<p class="muted">শুধু Clinic Admin / Super Admin এই প্যানেল দেখতে পারবেন।</p>';return}
+ let rows=[];if(currentUser.isSuper)await loadClinics();
+ if(sb){let{data,error}=await sb.from('profiles').select('*').order('created_at');
+   if(error){box.innerHTML='<p class="muted">⚠️ '+esc(error.message)+'</p>';return}rows=data||[]}
+ else{let users={};try{users=JSON.parse(localStorage.getItem('diagUsers')||'{}')}catch(e){}
+   rows=Object.entries(users).map(([email,u])=>({id:email,email,name:u.name,role:u.role,
+     approved:u.approved===true,is_super_admin:u.isSuper===true,active:u.active!==false}))}
+ box.innerHTML=table(['নাম / ইমেইল','ভূমিকা','অবস্থা','কাজ'],rows.map(u=>{
+  let roleSel=u.is_super_admin?ROLE_BN.super_admin:
+   `<select id="role-${esc(u.id)}" style="width:auto;padding:6px;margin:0">${(currentUser.isSuper?['clinic_admin',...PUBLIC_ROLES]:PUBLIC_ROLES).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_BN[r]}</option>`).join('')}</select>`;
+  let state=u.is_super_admin?'<span class="pill gold">👑 মালিক</span>'
+   :u.active===false?'<span class="pill red">নিষ্ক্রিয়</span>'
+   :u.approved?'<span class="pill">✅ অনুমোদিত</span>':'<span class="pill gold">⏳ অপেক্ষমাণ</span>';
+  let acts=u.is_super_admin?'<span class="muted">—</span>':
+   `<button class="small" onclick="approveUser('${esc(u.id)}',true)">${u.approved?'ভূমিকা সেভ':'✅ অনুমোদন'}</button>
+    ${u.approved?`<button class="small alt" onclick="approveUser('${esc(u.id)}',false)">অনুমোদন বাতিল</button>`:''}
+    <button class="small ${u.active===false?'alt':'danger'}" onclick="toggleUserActive('${esc(u.id)}',${u.active===false})">${u.active===false?'সক্রিয় করুন':'নিষ্ক্রিয় করুন'}</button>`;
+  let cl=allClinics.find(c=>c.id===u.clinic_id);
+  let assign=(currentUser.isSuper&&!u.is_super_admin)?`<br><select id="uclinic-${esc(u.id)}" style="width:auto;padding:6px;margin:4px 0"><option value="">— ক্লিনিক বাছুন —</option>${allClinics.map(c=>`<option value="${c.id}" ${u.clinic_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select> <button class="small alt" onclick="assignUserClinic('${esc(u.id)}')">ক্লিনিকে যুক্ত</button>`:'';
+  return[`<b>${esc(u.name||'')}</b><br><span class="muted">${esc(u.email||'')}</span><br><span class="pill blue">${esc(cl?cl.name:(u.clinic||'ক্লিনিক নেই'))}</span>${assign}`,roleSel,state,acts]}))}
+async function approveUser(id,approved){
+ let role=$( 'role-'+id)?.value||'reception';
+ if(sb){let{error}=await sb.rpc('approve_user',{p_user:id,p_role:role,p_approved:approved});
+   if(error){alert('❌ '+error.message);return}}
+ else{let users=JSON.parse(localStorage.getItem('diagUsers')||'{}');
+   if(users[id]&&!users[id].isSuper){users[id].role=role;users[id].approved=approved;
+     localStorage.setItem('diagUsers',JSON.stringify(users))}}
+ audit((approved?'ইউজার অনুমোদন: ':'ইউজার অনুমোদন বাতিল: ')+id+' ('+role+')');save();renderUsers()}
+async function toggleUserActive(id,active){
+ if(sb){let{error}=await sb.rpc('set_user_active',{p_user:id,p_active:active});
+   if(error){alert('❌ '+error.message);return}}
+ else{let users=JSON.parse(localStorage.getItem('diagUsers')||'{}');
+   if(users[id]&&!users[id].isSuper){users[id].active=active;
+     localStorage.setItem('diagUsers',JSON.stringify(users))}}
+ audit((active?'ইউজার সক্রিয়: ':'ইউজার নিষ্ক্রিয়: ')+id);save();renderUsers()}
+
+
+/* ---- 👑 SaaS Platform Super Admin ---- */
+function clinicActive(c){return c&&c.status==='active'&&(c.plan==='permanent'||!c.expires_at||new Date(c.expires_at)>new Date())}
+function daysLeft(c){return c.expires_at?Math.ceil((new Date(c.expires_at)-Date.now())/86400000):null}
+function demoClinics(){try{return JSON.parse(localStorage.getItem('diagClinics')||'[]')}catch(e){return[]}}
+async function loadClinics(){
+ if(sb){let{data,error}=await sb.from('clinics').select('*').order('created_at');
+   if(error){allClinics=[];return error}allClinics=data||[]}
+ else allClinics=demoClinics();
+ return null}
+function saasPlanUI(){let p=$('sPlan').value;$('sMonths').disabled=(p==='permanent')}
+async function renderSaas(){
+ let box=$('clinicsList');if(!box)return;
+ if(!currentUser||!currentUser.isSuper){box.innerHTML='<p class="muted">শুধু Platform Super Admin।</p>';return}
+ let err=await loadClinics();
+ if(err){box.innerHTML='<p class="muted">⚠️ clinics টেবিল পাওয়া যায়নি — আগে supabase-security-v3-saas.sql চালান ('+esc(err.message)+')</p>';return}
+ let act=allClinics.filter(clinicActive),exp=allClinics.filter(c=>!clinicActive(c));
+ let soon=allClinics.filter(c=>{let d=daysLeft(c);return clinicActive(c)&&d!==null&&d<=7});
+ let mrr=allClinics.filter(c=>clinicActive(c)&&c.plan!=='permanent').reduce((s,c)=>s+ +c.monthly_fee,0);
+ $('saasStats').innerHTML=[['মোট ক্লিনিক',allClinics.length],['✅ সক্রিয়',act.length],
+  ['⛔ মেয়াদ শেষ/বন্ধ',exp.length],['⏰ ৭ দিনে মেয়াদ শেষ',soon.length],
+  ['💰 মাসিক আয় (আনুমানিক)',money(mrr)],['♾️ পার্মানেন্ট',allClinics.filter(c=>c.plan==='permanent').length]]
+  .map(x=>`<div class="card" style="margin:0"><label>${x[0]}</label><div class="stat">${x[1]}</div></div>`).join('');
+ box.innerHTML=table(['ক্লিনিক / কোড','Admin','প্ল্যান / মেয়াদ','ফি','অবস্থা','কাজ'],
+  allClinics.map(c=>{let d=daysLeft(c),on=clinicActive(c);
+   let plan=c.plan==='permanent'?'♾️ পার্মানেন্ট':`${c.plan==='trial'?'🆓 ট্রায়াল':'📅 মাসিক'}<br>${c.expires_at?new Date(c.expires_at).toLocaleDateString('bn-BD')+' পর্যন্ত ('+d+' দিন)':'—'}`;
+   let state=c.status==='suspended'?'<span class="pill red">বন্ধ (Suspended)</span>'
+     :on?(d!==null&&d<=7?'<span class="pill gold">⏰ শীঘ্রই শেষ</span>':'<span class="pill">✅ সক্রিয়</span>')
+     :'<span class="pill red">মেয়াদ শেষ</span>';
+   return[`<b>${esc(c.name)}</b><br><span class="pill blue">${esc(c.slug)}</span>${currentClinicId===c.id?' <span class="pill gold">খোলা আছে</span>':''}`,
+    esc(c.admin_email||'—')+(c.admin_id?'':'<br><span class="muted">সাইনআপ বাকি (invite)</span>'),
+    plan,money(c.monthly_fee)+'/মাস'+(c.payment_note?`<br><span class="muted">${esc(c.payment_note)}</span>`:''),
+    state,
+    `<button class="small" onclick="openClinic('${c.id}')">🏥 খুলুন</button>
+     <button class="small alt" onclick="extendClinic('${c.id}',1)">+১ মাস</button>
+     <button class="small alt" onclick="extendClinic('${c.id}',12)">+১ বছর</button>
+     ${c.plan==='permanent'
+       ?`<button class="small alt" onclick="setClinicPlan('${c.id}','monthly')">মাসিক করুন</button>`
+       :`<button class="small" onclick="setClinicPlan('${c.id}','permanent')">♾️ পার্মানেন্ট</button>`}
+     <button class="small ${c.status==='suspended'?'':'danger'}" onclick="toggleClinicStatus('${c.id}','${c.status==='suspended'?'active':'suspended'}')">${c.status==='suspended'?'▶️ চালু করুন':'⛔ বন্ধ করুন'}</button>
+     <button class="small alt" onclick="changeClinicAdmin('${c.id}')">Admin বদল</button>`]}))}
+async function createClinic(){
+ let name=clean($('sName').value),slug=clean($('sSlug').value).toLowerCase().replace(/[^a-z0-9-]+/g,'-'),
+     email=clean($('sAdminEmail').value).toLowerCase(),plan=$('sPlan').value,
+     months=plan==='permanent'?0:Math.max(1,+$('sMonths').value||1),
+     fee=Math.max(0,+$('sFee').value||0),note=clean($('sNote').value),m=$('saasMsg');
+ if(!name||!slug||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+   m.textContent='❌ ক্লিনিকের নাম, কোড ও সঠিক Admin ইমেইল দিন';m.style.color='#fca5a5';return}
+ m.textContent='⏳ তৈরি হচ্ছে…';m.style.color='#bcd';
+ if(sb){let{error}=await sb.rpc('create_clinic',{p_name:name,p_slug:slug,p_admin_email:email,
+    p_plan:plan,p_months:months,p_fee:fee,p_note:note});
+   if(error){m.textContent='❌ '+error.message;m.style.color='#fca5a5';return}}
+ else{let cs=demoClinics();if(cs.some(c=>c.slug===slug)){m.textContent='❌ এই কোডে ক্লিনিক আছে';m.style.color='#fca5a5';return}
+   cs.push({id:'demo-'+Date.now(),name,slug,admin_email:email,admin_id:null,plan,status:'active',
+     monthly_fee:fee,payment_note:note,
+     expires_at:plan==='permanent'?null:new Date(Date.now()+months*30*86400000).toISOString()});
+   localStorage.setItem('diagClinics',JSON.stringify(cs))}
+ audit('নতুন ক্লিনিক তৈরি: '+name+' ('+slug+', '+plan+')');save();
+ m.textContent=`✅ ${name} তৈরি! Admin (${email}) সাইনআপ/লগইন করলেই অ্যাক্সেস পাবেন। স্টাফদের ক্লিনিক কোড: ${slug}`;
+ m.style.color='#2dd4bf';renderSaas()}
+async function clinicRpc(fn,args,okMsg){
+ if(sb){let{error}=await sb.rpc(fn,args);if(error){alert('❌ '+error.message);return false}}
+ audit(okMsg);save();renderSaas();return true}
+async function extendClinic(id,months){
+ let c=allClinics.find(x=>x.id===id);if(!c)return;
+ if(!confirm(`${c.name}-এর মেয়াদ ${months} মাস বাড়াবেন? (ফি ${money(c.monthly_fee*months)})`))return;
+ if(!sb){let cs=demoClinics(),x=cs.find(y=>y.id===id);
+   x.expires_at=new Date(Math.max(Date.now(),x.expires_at?+new Date(x.expires_at):0)+months*30*86400000).toISOString();
+   x.plan=x.plan==='permanent'?'monthly':x.plan;x.status='active';
+   localStorage.setItem('diagClinics',JSON.stringify(cs));renderSaas();return}
+ await clinicRpc('update_clinic_subscription',{p_clinic:id,p_plan:c.plan==='permanent'?'monthly':'',
+   p_months:months,p_status:'active',p_fee:null,p_note:null},'সাবস্ক্রিপশন বাড়ানো: '+c.name+' +'+months+' মাস')}
+async function setClinicPlan(id,plan){
+ let c=allClinics.find(x=>x.id===id);if(!c)return;
+ if(!confirm(plan==='permanent'?`${c.name}-কে পার্মানেন্ট (Lifetime) করবেন?`:`${c.name}-কে মাসিক প্ল্যানে নেবেন? (মেয়াদ ১ মাস থেকে শুরু)`))return;
+ if(!sb){let cs=demoClinics(),x=cs.find(y=>y.id===id);x.plan=plan;
+   x.expires_at=plan==='permanent'?null:new Date(Date.now()+30*86400000).toISOString();
+   localStorage.setItem('diagClinics',JSON.stringify(cs));renderSaas();return}
+ await clinicRpc('update_clinic_subscription',{p_clinic:id,p_plan:plan,
+   p_months:plan==='monthly'?1:0,p_status:'active',p_fee:null,p_note:null},
+   'প্ল্যান বদল: '+c.name+' → '+plan)}
+async function toggleClinicStatus(id,status){
+ let c=allClinics.find(x=>x.id===id);if(!c)return;
+ if(!confirm(status==='suspended'?`⛔ ${c.name} বন্ধ করবেন? ওই ক্লিনিকের কেউ ডেটা দেখতে পারবে না (ডেটা মুছবে না)।`:`▶️ ${c.name} আবার চালু করবেন?`))return;
+ if(!sb){let cs=demoClinics();cs.find(y=>y.id===id).status=status;
+   localStorage.setItem('diagClinics',JSON.stringify(cs));renderSaas();return}
+ await clinicRpc('update_clinic_subscription',{p_clinic:id,p_plan:'',p_months:0,
+   p_status:status,p_fee:null,p_note:null},'ক্লিনিক '+status+': '+c.name)}
+async function changeClinicAdmin(id){
+ let c=allClinics.find(x=>x.id===id);if(!c)return;
+ let email=prompt(c.name+'-এর নতুন Clinic Admin ইমেইল:',c.admin_email||'');
+ if(!email)return;email=email.trim().toLowerCase();
+ if(!sb){let cs=demoClinics();cs.find(y=>y.id===id).admin_email=email;
+   localStorage.setItem('diagClinics',JSON.stringify(cs));renderSaas();return}
+ let{data,error}=await sb.rpc('assign_clinic_admin',{p_clinic:id,p_email:email});
+ if(error){alert('❌ '+error.message);return}
+ alert(data?'✅ Admin অ্যাক্সেস দেওয়া হয়েছে: '+email
+           :'📧 Invite রাখা হয়েছে — '+email+' সাইনআপ করলেই Clinic Admin হবেন');
+ audit('Clinic Admin বদল: '+c.name+' → '+email);save();renderSaas()}
+async function openClinic(id){
+ let c=allClinics.find(x=>x.id===id);if(!c)return;
+ currentClinic=c;currentClinicId=id;clinicOwnerId=c.admin_id||null;
+ if(realtimeCh&&sb)sb.removeChannel(realtimeCh);
+ if(sb){await loadFromDb(false);subscribeRealtime()}
+ if(db.clinic[0])db.clinic[0].name=c.name;
+ audit('ক্লিনিক খুললেন (Super Admin): '+c.name);render();renderSaas();show('dashboard');
+ alert('🏥 এখন দেখছেন: '+c.name)}
+async function assignUserClinic(uid){
+ let cid=$('uclinic-'+uid)?.value;if(!cid){alert('আগে ক্লিনিক বাছুন');return}
+ let{error}=await sb.rpc('assign_user_clinic',{p_user:uid,p_clinic:cid});
+ if(error){alert('❌ '+error.message);return}
+ audit('ইউজার ক্লিনিকে যুক্ত: '+uid);save();renderUsers()}
+
 /* ---- forgot password / reset ---- */
 function showForgot(){$('authForm').style.display='none';document.querySelector('.authTabs').style.display='none';
  $('forgotLink').style.display='none';$('forgotBox').style.display='block';
  $('fEmail').value=$('aEmail').value||'';$('forgotMsg').textContent=''}
-function backToLogin(){$('forgotBox').style.display='none';$('resetBox').style.display='none';
+function backToLogin(){$('forgotBox').style.display='none';$('resetBox').style.display='none';$('pendingBox').style.display='none';
  $('authForm').style.display='block';document.querySelector('.authTabs').style.display='flex';authMode('login')}
 async function sendReset(){let email=clean($('fEmail').value).toLowerCase(),m=$('forgotMsg');
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.textContent='সঠিক ইমেইল দিন';m.style.color='#fca5a5';return}

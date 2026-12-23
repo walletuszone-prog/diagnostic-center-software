@@ -49,3 +49,9 @@ alter publication supabase_realtime add table public.clinic_data;
 --  • Authentication → Rate Limits / Bot Protection (hCaptcha)
 --    চাইলে চালু করুন — অ্যাপে নিজস্ব বট চেকও আছে
 -- ============================================================
+
+-- ============================================================
+-- ⚠️ SECURITY v2 (super admin + staff approval) চালাতে এরপর
+-- supabase-security-v2.sql ফাইলটাও SQL Editor-এ চালান।
+-- নতুন index.html আপলোডের আগেই v2 চালানো জরুরি।
+-- ============================================================
