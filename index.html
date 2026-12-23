@@ -3,116 +3,459 @@
 <title>Diagnostic Center Software | ডায়াগনস্টিক সেন্টার</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0}body{font-family:'Hind Siliguri',sans-serif;background:#071426;color:#eaf2ff;padding-bottom:84px}
-header{background:linear-gradient(135deg,#0a1f3d,#073b3a);padding:22px 18px;border-bottom:3px solid #d4af37}
-h1{font-family:Montserrat;font-size:26px}h1 span{color:#2dd4bf}.sub{color:#bcd}
-.wrap{max-width:1100px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+*{box-sizing:border-box;margin:0}body{font-family:'Hind Siliguri',sans-serif;background:#071426;color:#eaf2ff;padding-bottom:88px}
+header{background:linear-gradient(135deg,#0a1f3d,#073b3a);padding:20px 18px;border-bottom:3px solid #d4af37}
+h1{font-family:Montserrat;font-size:25px}h1 span{color:#2dd4bf}.sub{color:#bcd}h2{margin:6px 0 4px}h3{margin-bottom:10px;color:#f5c542}
+.wrap{max-width:1150px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .card{background:linear-gradient(160deg,#102a4d,#0b1e38);border:1px solid #234;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0006}
-.stat{font-size:28px;font-weight:700;color:#f5c542}label{font-size:13px;color:#bcd}
-input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border-radius:10px;border:1px solid #345;background:#081a31;color:#fff;font-family:inherit}
-button{background:linear-gradient(90deg,#d4af37,#f5c542);border:0;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer;color:#111}
-button.alt{background:#134e4a;color:#fff}button.danger{background:#7f1d1d;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #234;text-align:left}
+.stat{font-size:26px;font-weight:700;color:#f5c542}label{font-size:13px;color:#bcd;display:block}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 12px;border-radius:10px;border:1px solid #345;background:#081a31;color:#fff;font-family:inherit;font-size:15px}
+button{background:linear-gradient(90deg,#d4af37,#f5c542);border:0;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer;color:#111;font-family:inherit;margin:3px 2px}
+button.alt{background:#134e4a;color:#fff}button.danger{background:#b91c1c;color:#fff}button.small{padding:6px 12px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #234;text-align:left;vertical-align:top}
 .tab{display:none}.tab.active{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0a1f3dee;backdrop-filter:blur(8px);display:flex;overflow-x:auto;border-top:2px solid #d4af37;z-index:9}
-nav button{flex:1;background:none;color:#bcd;border-radius:0;padding:12px 6px;font-size:12px;white-space:nowrap}nav button.on{color:#f5c542;border-top:3px solid #2dd4bf}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.pill{display:inline-block;background:#134e4a;padding:2px 10px;border-radius:999px;font-size:12px}
-@media print{nav,header,.noprint{display:none}body{background:#fff;color:#000;padding:0}.card{background:#fff;border:1px solid #ccc;color:#000}}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0a1f3df2;backdrop-filter:blur(8px);display:flex;overflow-x:auto;border-top:2px solid #d4af37;z-index:20}
+nav button{flex:1 0 auto;background:none;color:#bcd;border-radius:0;padding:11px 8px;font-size:12px;white-space:nowrap;margin:0}
+nav button.on{color:#f5c542;border-top:3px solid #2dd4bf}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.pill{display:inline-block;background:#134e4a;padding:2px 10px;border-radius:999px;font-size:12px;margin:1px}
+.pill.gold{background:#713f12;color:#fde68a}.pill.red{background:#7f1d1d;color:#fecaca}.pill.blue{background:#1e3a8a;color:#bfdbfe}
+a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-weight:700}
+#emgBanner{display:none;background:linear-gradient(90deg,#7f1d1d,#b91c1c);color:#fff;padding:14px 18px;font-weight:700;position:sticky;top:0;z-index:30;animation:blink 1.2s infinite}
+@keyframes blink{50%{filter:brightness(1.35)}}
+.testbox{max-height:300px;overflow-y:auto;border:1px solid #345;border-radius:12px;padding:8px;background:#081a31;margin:6px 0 12px}
+.testcat{color:#2dd4bf;font-weight:700;margin:10px 4px 4px}
+.testitem{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid #1c3355;cursor:pointer;border-radius:8px}
+.testitem:hover{background:#102a4d}.testitem input{width:20px;height:20px;margin:0;flex:none;accent-color:#f5c542}
+.testitem .nm{flex:1;color:#eaf2ff;font-size:14px}.testitem .pr{color:#f5c542;font-weight:700;white-space:nowrap}.testitem .cs{color:#9db4d0;font-size:12px;white-space:nowrap}
+.summary{background:#0a2e2b;border:1px solid #2dd4bf;border-radius:12px;padding:12px;margin:8px 0}
+.logitem{border-left:3px solid #2dd4bf;padding:8px 12px;margin:8px 0;background:#0b1e38;border-radius:0 10px 10px 0}
+.logitem.emg{border-left-color:#ef4444;background:#2a0f14}
+.token{display:inline-block;background:#f5c542;color:#111;font-weight:800;border-radius:8px;padding:2px 10px}
+@media(max-width:640px){h1{font-size:20px}.stat{font-size:21px}table{font-size:13px}}
 </style></head><body>
-<header><h1>🏥 Diagnostic <span>Center</span> Software</h1><p class="sub">রিসেপশন • ডাক্তার • নার্স • রিপোর্ট • হিসাব • পার্টনার ড্যাশবোর্ড</p><p id="clinicName" class="sub"></p></header>
+<header><h1>🏥 Diagnostic <span>Center</span> Software</h1>
+<p class="sub">রিসেপশন টোকেন • ডাক্তার প্রেসক্রিপশন • নার্স ডিউটি লগ • রিপোর্ট • বিলিং ভাউচার • পার্টনার ড্যাশবোর্ড</p>
+<p id="clinicName" class="sub"></p>
+<button class="danger" onclick="show('emergency')">🚨 ইমার্জেন্সি টোকেন তৈরি করুন</button></header>
+<div id="emgBanner"></div>
 <div class="wrap">
-<section id="dashboard" class="tab active"><h2>📊 ড্যাশবোর্ড</h2><div class="grid" id="stats"></div><div class="card"><h3>আজকের ফলোআপ</h3><div id="followups"></div></div><div class="card"><h3>পার্টনার শেয়ার (আজ)</h3><div id="dashPartners"></div></div></section>
 
-<section id="reception" class="tab"><h2>🧾 রিসেপশন</h2><div class="card"><h3>নতুন রোগী</h3><div class="row">
+<!-- DASHBOARD -->
+<section id="dashboard" class="tab active"><h2>📊 ড্যাশবোর্ড (আজ)</h2><div class="grid" id="stats"></div>
+<div class="card"><h3>🚨 খোলা ইমার্জেন্সি টোকেন</h3><div id="dashEmg"></div></div>
+<div class="card"><h3>আজকের ফলোআপ</h3><div id="followups"></div></div>
+<div class="card"><h3>পার্টনার শেয়ার ও কমিশন (আজ)</h3><div id="dashPartners"></div></div></section>
+
+<!-- RECEPTION -->
+<section id="reception" class="tab"><h2>🧾 রিসেপশন — রোগী এন্ট্রি ও টোকেন</h2>
+<div class="card"><h3>নতুন রোগী (ডাক্তার অনুযায়ী আলাদা টোকেন সিরিয়াল)</h3><div class="row">
 <div><label>রোগীর নাম*</label><input id="pName"></div><div><label>মোবাইল</label><input id="pPhone" placeholder="01XXXXXXXXX"></div>
 <div><label>বয়স</label><input id="pAge" type="number"></div><div><label>লিঙ্গ</label><select id="pSex"><option>পুরুষ</option><option>মহিলা</option><option>অন্যান্য</option></select></div>
-<div><label>ডাক্তার</label><input id="pDoctor"></div><div><label>ভিজিট ফি (৳)</label><input id="pFee" type="number" value="500"></div></div>
-<label>টেস্ট সিলেক্ট করুন (Ctrl/Cmd চেপে একাধিক)</label><select id="pTests" multiple size="8"></select>
-<div class="row"><div><label>ডিসকাউন্ট (৳)</label><input id="pDiscount" type="number" value="0"></div><div><label>পরিশোধ (৳)</label><input id="pPaid" type="number" value="0"></div></div>
-<button onclick="addVisit()">✅ এন্ট্রি করুন</button></div>
-<div class="card"><h3>আজকের রোগী / সিরিয়াল</h3><div id="visitList"></div></div>
-<div class="card"><h3>টেস্ট তালিকা (দাম ও কস্টিং)</h3><div class="row"><div><label>নতুন টেস্ট</label><input id="tName"></div><div><label>ক্যাটাগরি</label><select id="tCat"><option>Blood</option><option>Pathology</option><option>X-Ray</option><option>USG</option><option>ECG</option><option>Other</option></select></div><div><label>দাম ৳</label><input id="tPrice" type="number"></div><div><label>কস্টিং ৳</label><input id="tCost" type="number"></div></div><button class="alt" onclick="addTest()">+ টেস্ট যোগ</button><div id="testList" style="margin-top:12px"></div></div></section>
+<div><label>ডাক্তার সিলেক্ট করুন*</label><select id="pDoctor" onchange="doctorFee()"></select></div>
+<div><label>ভিজিট ফি (৳)</label><input id="pFee" type="number" value="500" oninput="recSummary()"></div>
+<div><label>রেফার / রিকমেন্ড করেছেন (পার্টনার)</label><select id="pRefer" onchange="referDiscount()"></select></div>
+<div><label>ছাড় % (রিকমেন্ডেড হলে অটো)</label><input id="pDiscPct" type="number" value="0" min="0" max="100" oninput="recSummary()"></div></div>
+<label>🧪 টেস্ট সিলেক্ট করুন — এক রোগীর একাধিক টেস্ট একসাথে (ব্লাড + X-Ray + USG সব)</label>
+<input id="pTestSearch" placeholder="🔍 টেস্ট খুঁজুন… যেমন CBC, X-Ray, USG" oninput="renderTestPicker('rec')">
+<div class="testbox" id="recTests"></div>
+<div class="summary" id="recSummary"></div>
+<div class="row"><div><label>অগ্রিম / পরিশোধ (৳)</label><input id="pPaid" type="number" value="0"></div>
+<div><label>পেমেন্ট মাধ্যম</label><select id="pMethod"><option>নগদ (Cash)</option><option>বিকাশ (bKash)</option><option>নগদ মোবাইল (Nagad)</option><option>ব্যাংক</option><option>কার্ড</option></select></div>
+<div><label>ট্রানজেকশন নম্বর (বিকাশ/নগদ/ব্যাংক হলে)</label><input id="pTxn"></div></div>
+<button onclick="addVisit()">✅ এন্ট্রি + টোকেন তৈরি</button></div>
+<div class="card"><h3>আজকের রোগী / টোকেন লিস্ট</h3><div id="visitList"></div></div>
+<div class="card"><h3>টেস্ট তালিকা (দাম ও কস্টিং)</h3><div class="row">
+<div><label>নতুন টেস্ট</label><input id="tName"></div><div><label>ক্যাটাগরি</label><select id="tCat"><option>Blood</option><option>Pathology</option><option>X-Ray</option><option>USG</option><option>ECG</option><option>Other</option></select></div>
+<div><label>দাম ৳</label><input id="tPrice" type="number"></div><div><label>কস্টিং ৳</label><input id="tCost" type="number"></div></div>
+<button class="alt" onclick="addTest()">+ টেস্ট যোগ</button><div id="testList" style="margin-top:12px"></div></div></section>
 
-<section id="doctor" class="tab"><h2>👨‍⚕️ ডাক্তার</h2><div class="card"><h3>ডাক্তার যোগ / ভিজিটিং শিডিউল</h3><div class="row">
-<div><label>নাম</label><input id="dName"></div><div><label>বিশেষজ্ঞ</label><input id="dSpec"></div><div><label>মোবাইল/WhatsApp</label><input id="dPhone"></div>
+<!-- DOCTOR -->
+<section id="doctor" class="tab"><h2>👨‍⚕️ ডাক্তার</h2>
+<div class="card"><h3>ডাক্তার যোগ / ভিজিটিং শিডিউল</h3><div class="row">
+<div><label>নাম</label><input id="dName" placeholder="Dr. …"></div><div><label>বিশেষজ্ঞ</label><input id="dSpec"></div><div><label>মোবাইল/WhatsApp</label><input id="dPhone"></div>
 <div><label>ভিজিটিং দিন</label><input id="dDays" placeholder="শনি, সোম, বুধ"></div><div><label>সময়</label><input id="dTime" placeholder="বিকাল ৫–৮টা"></div><div><label>ভিজিট ফি ৳</label><input id="dFee" type="number"></div></div>
 <button onclick="addDoctor()">+ ডাক্তার যোগ</button><div id="doctorList" style="margin-top:12px"></div></div>
-<div class="card"><h3>রোগীর জন্য টেস্ট অর্ডার ও ফলোআপ</h3><label>রোগী সিলেক্ট</label><select id="oVisit"></select><label>টেস্ট</label><select id="oTests" multiple size="6"></select>
-<div class="row"><div><label>পরবর্তী ফলোআপ তারিখ</label><input id="oFollow" type="date"></div><div><label>পরামর্শ/নোট</label><input id="oNote"></div></div>
-<button onclick="addOrder()">🧪 টেস্ট অর্ডার দিন</button><div id="orderList" style="margin-top:12px"></div></div></section>
+<div class="card"><h3>🩺 ডাক্তার প্রোফাইল / আমার ড্যাশবোর্ড</h3>
+<label>আমি ডাক্তার (প্রোফাইল সিলেক্ট করুন)</label><select id="docProfile" onchange="render()"></select>
+<div class="grid" id="docStats"></div><h3 style="margin-top:14px">আমার রোগী ও কন্ডিশন (আজ)</h3><div id="docPatients"></div></div>
+<div class="card"><h3>💊 প্রেসক্রিপশন + টেস্ট অর্ডার (ডিজিটাল)</h3>
+<label>রোগী সিলেক্ট</label><select id="rxVisit"></select>
+<div class="row"><div><label>রোগীর কন্ডিশন / ডায়াগনোসিস</label><input id="rxCondition" placeholder="যেমন: জ্বর ৩ দিন, দুর্বলতা"></div>
+<div><label>পরবর্তী ফলোআপ তারিখ</label><input id="rxFollow" type="date"></div></div>
+<label>ওষুধ (প্রতি লাইনে একটি — নাম, ডোজ, কতদিন)</label>
+<textarea id="rxMeds" rows="4" placeholder="Tab. Napa 500mg — 1+1+1 — 5 দিন&#10;Cap. Omeprazole 20mg — 1+0+1 — খাবারের আগে — 7 দিন"></textarea>
+<label>🧪 টেস্ট অর্ডার — একাধিক টেস্ট একসাথে সিলেক্ট করুন</label>
+<input id="rxTestSearch" placeholder="🔍 টেস্ট খুঁজুন…" oninput="renderTestPicker('doc')">
+<div class="testbox" id="docTests"></div><div class="summary" id="docSummary"></div>
+<label>পরামর্শ / নোট</label><input id="rxAdvice" placeholder="বিশ্রাম, পানি বেশি খাবেন…">
+<button onclick="addPrescription()">💊 প্রেসক্রিপশন সেভ করুন</button></div>
+<div class="card"><h3>📋 প্রেসক্রিপশন হিস্ট্রি (কে কখন কী প্রেসক্রাইব করেছেন)</h3><div id="rxList"></div></div>
+<div class="card"><h3>🧪 সব টেস্ট অর্ডার</h3><div id="orderList"></div></div></section>
 
-<section id="nurse" class="tab"><h2>👩‍⚕️ নার্স দৈনিক আপডেট</h2><div class="card"><div class="row">
-<div><label>নার্সের নাম</label><input id="nName"></div><div><label>শিফট</label><select id="nShift"><option>সকাল</option><option>বিকাল</option><option>রাত</option></select></div>
-<div><label>রোগী</label><input id="nPatient"></div><div><label>BP</label><input id="nBP" placeholder="120/80"></div>
-<div><label>তাপমাত্রা °F</label><input id="nTemp"></div><div><label>পালস</label><input id="nPulse"></div><div><label>SpO₂ %</label><input id="nSpo2"></div><div><label>সুগার</label><input id="nSugar"></div></div>
-<label>কাজের আপডেট</label><textarea id="nNote" rows="3" placeholder="আজকের কাজ, ওষুধ, স্যাম্পল কালেকশন..."></textarea>
-<button onclick="addNurse()">📱 আপডেট পাঠান</button></div><div class="card"><h3>আজকের আপডেটসমূহ</h3><div id="nurseList"></div></div></section>
+<!-- NURSE -->
+<section id="nurse" class="tab"><h2>👩‍⚕️ নার্স ডিউটি লগ</h2>
+<div class="card"><h3>রোগী ভিজিট / ওষুধ / ইনজেকশন / পরামর্শ এন্ট্রি</h3><div class="row">
+<div><label>নার্সের নাম*</label><input id="nName" placeholder="আপনার নাম"></div>
+<div><label>শিফট</label><select id="nShift"><option>সকাল</option><option>বিকাল</option><option>রাত</option></select></div>
+<div><label>রোগী সিলেক্ট</label><select id="nVisit"></select></div>
+<div><label>কাজের ধরন</label><select id="nType"><option>রোগী ভিজিট / চেকআপ</option><option>ওষুধ দিলাম</option><option>ইনজেকশন পুশ</option><option>পরামর্শ দিলাম</option><option>স্যাম্পল কালেকশন</option><option>অন্যান্য</option></select></div>
+<div><label>সময় (অটো — বদলাতে পারবেন)</label><input id="nTime" type="datetime-local"></div></div>
+<div class="row"><div><label>💊 ওষুধের নাম ও ডোজ</label><input id="nMed" placeholder="Tab. Napa 500mg, ১টি"></div>
+<div><label>💉 ইনজেকশনের নাম ও ডোজ</label><input id="nInj" placeholder="Inj. … IV/IM"></div></div>
+<label>🗣️ রোগীকে পরামর্শ</label><input id="nAdvice" placeholder="যা পরামর্শ দিলেন">
+<div class="row"><div><label>BP</label><input id="nBP" placeholder="120/80"></div><div><label>তাপমাত্রা °F</label><input id="nTemp"></div>
+<div><label>পালস</label><input id="nPulse"></div><div><label>SpO₂ %</label><input id="nSpo2"></div><div><label>সুগার</label><input id="nSugar"></div></div>
+<label>নোট / রোগীর অবস্থা</label><textarea id="nNote" rows="2"></textarea>
+<button onclick="addNurse()">📱 ডিউটি লগ সেভ করুন</button>
+<button class="danger" onclick="show('emergency')">🚨 ইমার্জেন্সি টোকেন</button></div>
+<div class="card"><h3>👩‍⚕️ আমার ডিউটি লগ (নার্স প্রোফাইল)</h3>
+<label>নার্স সিলেক্ট করে নিজের লগ দেখুন</label><select id="nurseProfile" onchange="render()"></select>
+<div id="myNurseLog"></div></div>
+<div class="card"><h3>আজকের সব নার্স আপডেট</h3><div id="nurseList"></div></div></section>
 
-<section id="report" class="tab"><h2>🧪 রিপোর্ট</h2><div class="card"><label>টেস্ট অর্ডার সিলেক্ট</label><select id="rOrder"></select>
+<!-- REPORT -->
+<section id="report" class="tab"><h2>🧪 রিপোর্ট</h2><div class="card"><label>টেস্ট অর্ডার সিলেক্ট</label><select id="rOrder" onchange="showReport()"></select>
 <label>রেজাল্ট</label><textarea id="rResult" rows="4" placeholder="যেমন: Hb 13.5 g/dL (Normal: 13–17)"></textarea>
-<label>মন্তব্য</label><input id="rComment"><button onclick="saveReport()">💾 রিপোর্ট সেভ</button> <button class="alt" onclick="printReport()">🖨️ প্রিন্ট / PDF ডাউনলোড</button></div>
-<div class="card" id="reportView"><h3>রিপোর্ট প্রিভিউ</h3><p>অর্ডার সিলেক্ট করে রেজাল্ট সেভ করুন।</p></div></section>
+<label>মন্তব্য</label><input id="rComment"><button onclick="saveReport()">💾 রিপোর্ট সেভ</button>
+<button class="alt" onclick="printReport()">🖨️ রিপোর্ট প্রিন্ট / PDF</button></div>
+<div class="card" id="reportView"><h3>রিপোর্ট প্রিভিউ</h3><p>অর্ডার সিলেক্ট করুন।</p></div></section>
 
+<!-- BILLING -->
+<section id="billing" class="tab"><h2>🧾 বিলিং ভাউচার (রোগীর A-to-Z হিসাব)</h2>
+<div class="card"><label>রোগী সিলেক্ট করুন</label><select id="bVisit" onchange="render()"></select>
+<div id="voucherView"></div>
+<h3 style="margin-top:16px">💵 নতুন পেমেন্ট যোগ করুন</h3><div class="row">
+<div><label>পরিমাণ ৳</label><input id="payAmount" type="number"></div>
+<div><label>ধরন</label><select id="payType"><option>অগ্রিম (Advance)</option><option>আংশিক (Partial)</option><option>চূড়ান্ত (Final)</option></select></div>
+<div><label>মাধ্যম</label><select id="payMethod"><option>নগদ (Cash)</option><option>বিকাশ (bKash)</option><option>নগদ মোবাইল (Nagad)</option><option>ব্যাংক</option><option>কার্ড</option></select></div>
+<div><label>ট্রানজেকশন নম্বর</label><input id="payTxn"></div>
+<div><label>গ্রহণকারী</label><input id="payBy"></div></div>
+<button onclick="addPayment()">+ পেমেন্ট যোগ</button>
+<button class="alt" onclick="printVoucher()">🖨️ ভাউচার প্রিন্ট</button>
+<button class="alt" onclick="discharge()">🏁 ছাড়পত্র / Discharge</button></div></section>
+
+<!-- ACCOUNTS -->
 <section id="accounts" class="tab"><h2>💰 হিসাব</h2><div class="card"><div class="row">
 <div><label>ধরন</label><select id="lType"><option value="income">আয়</option><option value="expense">খরচ</option></select></div>
-<div><label>খাত</label><input id="lCat" placeholder="রিএজেন্ট, বেতন, বিদ্যুৎ..."></div><div><label>পরিমাণ ৳</label><input id="lAmount" type="number"></div><div><label>নোট</label><input id="lNote"></div></div>
+<div><label>খাত</label><input id="lCat" placeholder="রিএজেন্ট, বেতন, বিদ্যুৎ…"></div><div><label>পরিমাণ ৳</label><input id="lAmount" type="number"></div><div><label>নোট</label><input id="lNote"></div></div>
 <button onclick="addLedger()">+ এন্ট্রি</button></div><div class="card"><h3>আজকের খাতা</h3><div id="ledgerList"></div></div></section>
 
-<section id="partner" class="tab"><h2>🤝 পার্টনার / শেয়ারহোল্ডার</h2>
-<div class="card"><h3>ক্লিনিক সেটিংস</h3><div class="row"><div><label>ক্লিনিকের নাম</label><input id="cName"></div><div><label>ঠিকানা</label><input id="cAddr"></div><div><label>মোবাইল</label><input id="cPhone"></div></div><button class="alt" onclick="saveClinic()">সেভ</button></div>
-<div class="card"><h3>পার্টনার যোগ</h3><div class="row"><div><label>নাম</label><input id="ptName"></div><div><label>শেয়ার %</label><input id="ptShare" type="number"></div><div><label>মোবাইল</label><input id="ptPhone"></div></div>
-<button onclick="addPartner()">+ পার্টনার</button><div id="partnerList" style="margin-top:12px"></div></div>
-<div class="card noprint"><h3>💾 ব্যাকআপ</h3><p>সব ডেটা JSON ফাইলে ডাউনলোড / রিস্টোর করুন।</p><br>
-<button onclick="downloadBackup()">⬇️ ব্যাকআপ ডাউনলোড</button> <label style="display:inline-block;margin-left:10px">রিস্টোর: <input type="file" accept=".json" onchange="restoreBackup(event)" style="width:auto"></label></div></section>
+<!-- PARTNER -->
+<section id="partner" class="tab"><h2>🤝 পার্টনার / শেয়ারহোল্ডার ড্যাশবোর্ড</h2>
+<div class="card"><h3>👤 আমার পার্টনার প্রোফাইল</h3>
+<label>পার্টনার সিলেক্ট করুন</label><select id="partnerProfile" onchange="render()"></select>
+<div class="grid" id="partnerStats"></div>
+<h3 style="margin-top:14px">আমার রিকমেন্ড করা রোগী ও ছাড়</h3><div id="myReferrals"></div></div>
+<div class="card"><h3>সব পার্টনার — আজকের হিসাব</h3><div id="partnerList"></div></div>
+<div class="card"><h3>পার্টনার যোগ</h3><div class="row">
+<div><label>নাম</label><input id="ptName"></div><div><label>শেয়ার % (লাভের ভাগ)</label><input id="ptShare" type="number"></div>
+<div><label>কমিশন % (রিকমেন্ডেড রোগীর পরিশোধে)</label><input id="ptComm" type="number" value="0"></div>
+<div><label>রিকমেন্ডেড রোগীর ছাড় %</label><input id="ptDisc" type="number" value="0"></div>
+<div><label>মোবাইল</label><input id="ptPhone"></div></div>
+<button onclick="addPartner()">+ পার্টনার</button></div>
+<div class="card"><h3>ক্লিনিক সেটিংস</h3><div class="row"><div><label>ক্লিনিকের নাম</label><input id="cName"></div>
+<div><label>ঠিকানা</label><input id="cAddr"></div><div><label>মোবাইল</label><input id="cPhone"></div></div>
+<button class="alt" onclick="saveClinic()">সেভ</button></div>
+<div class="card"><h3>💾 ব্যাকআপ</h3><p>সব ডেটা JSON ফাইলে ডাউনলোড / রিস্টোর করুন।</p><br>
+<button onclick="downloadBackup()">⬇️ ব্যাকআপ ডাউনলোড</button>
+<label style="display:inline-block;margin-left:10px">রিস্টোর: <input type="file" accept=".json" onchange="restoreBackup(event)" style="width:auto"></label></div></section>
+
+<!-- EMERGENCY -->
+<section id="emergency" class="tab"><h2>🚨 ইমার্জেন্সি টোকেন</h2>
+<div class="card" style="border-color:#ef4444"><h3>জরুরি অবস্থা — টোকেন তৈরি করুন (ডাক্তার/অ্যাডমিন/ম্যানেজার সবাই সতর্কবার্তা দেখবেন)</h3><div class="row">
+<div><label>কে তৈরি করছেন (নাম)</label><input id="eBy"></div>
+<div><label>ভূমিকা</label><select id="eRole"><option>নার্স</option><option>রোগী / স্বজন</option><option>রিসেপশন</option><option>ডাক্তার</option><option>অন্যান্য</option></select></div>
+<div><label>রোগী সিলেক্ট</label><select id="eVisit"></select></div>
+<div><label>রোগীর নাম (লিস্টে না থাকলে)</label><input id="ePatient"></div>
+<div><label>স্থান / ওয়ার্ড / বেড</label><input id="ePlace"></div>
+<div><label>গুরুত্ব</label><select id="eSev"><option>🔴 অতি জরুরি</option><option>🟠 জরুরি</option><option>🟡 মনোযোগ দরকার</option></select></div></div>
+<label>সমস্যা কী?*</label><textarea id="eReason" rows="3" placeholder="যেমন: রোগীর শ্বাসকষ্ট হচ্ছে, এখনই ডাক্তার দরকার"></textarea>
+<button class="danger" onclick="addEmergency()">🚨 ইমার্জেন্সি টোকেন পাঠান</button></div>
+<div class="card"><h3>ইমার্জেন্সি টোকেন লিস্ট</h3><div id="emgList"></div></div></section>
 </div>
 <nav id="nav"></nav>
 <script>
-const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10), money=n=>'৳'+Number(n||0).toLocaleString('en-IN');
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const nowStr=()=>new Date().toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'});
+const money=n=>'৳'+Math.round(Number(n||0)).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const seedTests=[['CBC (Complete Blood Count)','Blood',400,150],['Blood Sugar (Fasting)','Blood',200,60],['Blood Sugar (2h ABF)','Blood',200,60],['HbA1c','Blood',1000,400],['Lipid Profile','Blood',1200,500],['Serum Creatinine','Blood',400,120],['SGPT (ALT)','Blood',400,120],['Bilirubin (Total)','Blood',350,100],['TSH','Blood',800,300],['HbsAg','Blood',500,180],['Blood Grouping & Rh','Blood',300,80],['Widal Test','Blood',400,120],['Dengue NS1 Antigen','Blood',800,350],['Urine R/E','Pathology',300,80],['Stool R/E','Pathology',300,80],['Pregnancy Test (Urine)','Pathology',300,90],['X-Ray Chest P/A','X-Ray',600,200],['X-Ray L/S Spine','X-Ray',800,250],['USG Whole Abdomen','USG',1200,400],['USG Pregnancy Profile','USG',1000,350],['ECG','ECG',400,100],['Echocardiogram','Other',2500,1000]];
-let db=JSON.parse(localStorage.getItem('diagDB')||'null');
-if(!db){db={app:'diagnostic-center-software',version:1,clinic:[{name:'আমার ডায়াগনস্টিক সেন্টার',address:'',phone:''}],staff:[],tests:seedTests.map((t,i)=>({id:i+1,name:t[0],category:t[1],price:t[2],cost:t[3]})),visits:[],testOrders:[],nurseUpdates:[],ledger:[],partners:[]};save()}
+let db;try{db=JSON.parse(localStorage.getItem('diagDB')||'null')}catch(e){db=null}
+if(!db||!db.tests){db={app:'diagnostic-center-software',version:2,clinic:[{name:'আমার ডায়াগনস্টিক সেন্টার',address:'',phone:''}],staff:[],tests:seedTests.map((t,i)=>({id:i+1,name:t[0],category:t[1],price:t[2],cost:t[3]})),visits:[],testOrders:[],nurseUpdates:[],ledger:[],partners:[]}}
+/* migration from v1 */
+db.version=2;db.prescriptions=db.prescriptions||[];db.nurseLogs=db.nurseLogs||[];db.payments=db.payments||[];db.emergencies=db.emergencies||[];
+db.partners.forEach(p=>{p.commissionPct=p.commissionPct||0;p.referralDiscountPct=p.referralDiscountPct||0});
+db.visits.forEach(v=>{v.testItems=v.testItems||(v.tests||[]).map(n=>{let t=db.tests.find(x=>x.name===n);return{name:n,price:t?t.price:0,cost:t?t.cost:0,category:t?t.category:''}});
+v.discount=v.discount||0;v.discountPct=v.discountPct||0;v.referredBy=v.referredBy||'';v.token=v.token||('#'+(v.serial||''));v.status=v.status||'চলমান';
+if(v.paid&&!db.payments.some(p=>p.visitId===v.id))db.payments.push({id:'legacy'+v.id,visitId:v.id,date:v.date,time:v.date,amount:v.paid,type:'অগ্রিম (Advance)',method:'নগদ (Cash)',txn:'',by:''})});
+db.testOrders.forEach(o=>{o.testItems=o.testItems||(o.tests||[]).map(n=>{let t=db.tests.find(x=>x.name===n);return{name:n,price:t?t.price:0,cost:t?t.cost:0,category:t?t.category:''}})});
 function save(){localStorage.setItem('diagDB',JSON.stringify(db));render()}
-const tabs=[['dashboard','📊 ড্যাশবোর্ড'],['reception','🧾 রিসেপশন'],['doctor','👨‍⚕️ ডাক্তার'],['nurse','👩‍⚕️ নার্স'],['report','🧪 রিপোর্ট'],['accounts','💰 হিসাব'],['partner','🤝 পার্টনার']];
+const tabs=[['dashboard','📊 ড্যাশবোর্ড'],['reception','🧾 রিসেপশন'],['doctor','👨‍⚕️ ডাক্তার'],['nurse','👩‍⚕️ নার্স'],['report','🧪 রিপোর্ট'],['billing','🧾 বিলিং'],['accounts','💰 হিসাব'],['partner','🤝 পার্টনার'],['emergency','🚨 ইমার্জেন্সি']];
 $('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('');
 function show(id){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));window.scrollTo(0,0)}
+/* ---- multi-test checkbox pickers ---- */
+const sel={rec:new Set(),doc:new Set()};
+function renderTestPicker(which){
+ const box=$(which==='rec'?'recTests':'docTests'),q=($(which==='rec'?'pTestSearch':'rxTestSearch').value||'').toLowerCase();
+ const cats=[...new Set(db.tests.map(t=>t.category))];let html='';
+ cats.forEach(c=>{let items=db.tests.filter(t=>t.category===c&&t.name.toLowerCase().includes(q));if(!items.length)return;
+  html+=`<div class="testcat">${esc(c)}</div>`+items.map(t=>`<label class="testitem"><input type="checkbox" ${sel[which].has(t.id)?'checked':''} onchange="toggleTest('${which}',${t.id},this.checked)"><span class="nm">${esc(t.name)}</span><span class="cs">কস্টিং ${money(t.cost)}</span><span class="pr">${money(t.price)}</span></label>`).join('')});
+ box.innerHTML=html||'<p class="muted" style="padding:8px">কোনো টেস্ট পাওয়া যায়নি</p>';updateSummary(which)}
+function toggleTest(which,id,on){on?sel[which].add(id):sel[which].delete(id);updateSummary(which)}
+function picked(which){return db.tests.filter(t=>sel[which].has(t.id))}
+function updateSummary(which){let ts=picked(which),price=ts.reduce((s,t)=>s+t.price,0),cost=ts.reduce((s,t)=>s+t.cost,0);
+ let list=ts.length?ts.map((t,i)=>`${i+1}. ${esc(t.name)} <span class="pill">${esc(t.category)}</span> — ${money(t.price)} <span class="muted">(কস্টিং ${money(t.cost)})</span>`).join('<br>'):'<span class="muted">কোনো টেস্ট সিলেক্ট হয়নি — উপরে টিক দিন</span>';
+ if(which==='rec'){let fee=+$('pFee').value||0,pct=Math.min(100,Math.max(0,+$('pDiscPct').value||0)),sub=fee+price,disc=Math.round(sub*pct/100);
+  $('recSummary').innerHTML=`<b>সিলেক্ট করা টেস্ট (${ts.length}টি):</b><br>${list}<hr style="border-color:#2dd4bf;margin:8px 0">ভিজিট ফি ${money(fee)} + টেস্ট ${money(price)} = ${money(sub)}${disc?` − ছাড় ${pct}% (${money(disc)})`:''}<br><span class="big">মোট বিল: ${money(sub-disc)}</span> <span class="muted">| টেস্ট কস্টিং মোট ${money(cost)}</span>`}
+ else $('docSummary').innerHTML=`<b>অর্ডার করা টেস্ট (${ts.length}টি):</b><br>${list}<hr style="border-color:#2dd4bf;margin:8px 0"><span class="big">টেস্ট মোট: ${money(price)}</span> <span class="muted">| কস্টিং ${money(cost)} | মার্জিন ${money(price-cost)}</span>`}
+function recSummary(){updateSummary('rec')}
+/* ---- helpers ---- */
+function table(h,rows){return rows.length?`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c??''}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p class="muted">কোনো ডেটা নেই</p>'}
+function visitPaid(v){return db.payments.filter(p=>p.visitId===v.id).reduce((s,p)=>s+ +p.amount,0)}
+function visitOrders(v){return db.testOrders.filter(o=>o.visitId===v.id)}
+function visitTestItems(v){let items=[...(v.testItems||[])];visitOrders(v).forEach(o=>{if(o.fromReception)return;(o.testItems||[]).forEach(t=>items.push(t))});return items}
+function visitTotal(v){let items=visitTestItems(v),sub=(v.fee||0)+items.reduce((s,t)=>s+t.price,0);return Math.max(0,sub-(v.discount||0))}
 function totals(date){let v=db.visits.filter(x=>x.date===date),o=db.testOrders.filter(x=>x.date===date),l=db.ledger.filter(x=>x.date===date);
-let bill=v.reduce((s,x)=>s+x.total,0),paid=v.reduce((s,x)=>s+x.paid,0),cost=o.reduce((s,x)=>s+x.cost,0);
-let inc=l.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),exp=l.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
-let income=paid+inc,expense=exp+cost;return{patients:v.length,bill,paid,due:bill-paid,cost,income,expense,profit:income-expense}}
+ let bill=v.reduce((s,x)=>s+visitTotal(x),0);
+ let received=db.payments.filter(p=>p.date===date).reduce((s,p)=>s+ +p.amount,0);
+ let due=v.reduce((s,x)=>s+Math.max(0,visitTotal(x)-visitPaid(x)),0);
+ let cost=o.reduce((s,x)=>s+(x.cost||0),0),tests=o.reduce((s,x)=>s+(x.testItems?x.testItems.length:(x.tests||[]).length),0);
+ let inc=l.filter(x=>x.type==='income').reduce((s,x)=>s+ +x.amount,0),exp=l.filter(x=>x.type==='expense').reduce((s,x)=>s+ +x.amount,0);
+ let income=received+inc,expense=exp+cost;
+ return{patients:v.length,bill,received,due,cost,tests,income,expense,profit:income-expense}}
+function monthProfit(){let m=today().slice(0,7),days=[...new Set([...db.visits,...db.ledger,...db.testOrders,...db.payments].map(x=>x.date).filter(d=>d&&d.startsWith(m)))];return days.reduce((s,d)=>s+totals(d).profit,0)}
+function partnerCalc(p,t){let share=t.profit*(p.share||0)/100;
+ let refs=db.visits.filter(v=>String(v.referredBy)===String(p.id));
+ let refToday=refs.filter(v=>v.date===today());
+ let refPaidToday=refToday.reduce((s,v)=>s+visitPaid(v),0);
+ let commission=refPaidToday*(p.commissionPct||0)/100;
+ let discToday=refToday.reduce((s,v)=>s+(v.discount||0),0);
+ return{share,commission,refs,refToday,refPaidToday,discToday}}
+function partnerTable(t){return table(['পার্টনার','শেয়ার %','লাভের ভাগ','কমিশন %','আজকের কমিশন','রিকমেন্ডেড ছাড় %'],
+ db.partners.map(p=>{let c=partnerCalc(p,t);return[esc(p.name),(p.share||0)+'%',money(c.share),(p.commissionPct||0)+'%',money(c.commission),(p.referralDiscountPct||0)+'%']}))}
+function doctors(){return db.staff.filter(s=>s.role==='doctor')}
+function docPrefix(name){let clean=String(name||'Dr').replace(/^dr\.?\s*/i,'').trim();let parts=clean.split(/\s+/).filter(Boolean);
+ return (parts.map(w=>w[0]).join('').slice(0,3)||'D').toUpperCase()}
+function keepSelect(id,html){let el=$(id),old=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===old))el.value=old}
+function patientOptions(){return db.visits.slice().reverse().map(v=>`<option value="${v.id}">${esc(v.token)} — ${esc(v.name)} (${esc(v.doctor||'')}, ${v.date})</option>`).join('')||'<option value="">আগে রিসেপশনে রোগী এন্ট্রি করুন</option>'}
+/* ---- render ---- */
 function render(){let t=totals(today());$('clinicName').textContent=db.clinic[0]?.name||'';
-$('stats').innerHTML=[['আজকের রোগী',t.patients],['মোট বিল',money(t.bill)],['আয় (পরিশোধ+অন্যান্য)',money(t.income)],['বাকি',money(t.due)],['টেস্ট কস্টিং',money(t.cost)],['খরচ',money(t.expense)],['আজকের লাভ',money(t.profit)]].map(x=>`<div class="card"><label>${x[0]}</label><div class="stat">${x[1]}</div></div>`).join('');
-let fu=db.testOrders.filter(o=>o.followup&&o.followup>=today());$('followups').innerHTML=fu.length?fu.map(o=>`<p>📌 ${o.patient} — ${o.followup} ${o.note||''}</p>`).join(''):'<p>কোনো ফলোআপ নেই</p>';
-$('dashPartners').innerHTML=partnerTable(t.profit);
-let opts=db.tests.map(x=>`<option value="${x.id}">${x.name} — ${money(x.price)}</option>`).join('');$('pTests').innerHTML=opts;$('oTests').innerHTML=opts;
-$('visitList').innerHTML=table(['সিরিয়াল','রোগী','মোবাইল','ডাক্তার','টেস্ট','বিল','পরিশোধ','বাকি'],db.visits.filter(v=>v.date===today()).map(v=>[v.serial,v.name,v.phone,v.doctor,v.tests.join(', '),money(v.total),money(v.paid),money(v.total-v.paid)]));
-$('testList').innerHTML=table(['টেস্ট','ক্যাটাগরি','দাম','কস্টিং','মার্জিন'],db.tests.map(x=>[x.name,x.category,money(x.price),money(x.cost),money(x.price-x.cost)]));
-$('doctorList').innerHTML=db.staff.filter(s=>s.role==='doctor').map(d=>`<p><b>${d.name}</b> <span class="pill">${d.spec||''}</span> ${d.days||''} ${d.time||''} ফি ${money(d.fee)} ${d.phone?`— <a style="color:#2dd4bf" href="tel:${d.phone}">📞 কল</a> <a style="color:#2dd4bf" href="https://wa.me/88${d.phone.replace(/\D/g,'')}" target="_blank">WhatsApp</a>`:''}</p>`).join('')||'<p>ডাক্তার যোগ করুন</p>';
-$('oVisit').innerHTML=db.visits.map(v=>`<option value="${v.id}">#${v.serial} ${v.name} (${v.date})</option>`).join('');
-$('orderList').innerHTML=table(['রোগী','টেস্ট','দাম','কস্টিং','ফলোআপ','স্ট্যাটাস'],db.testOrders.slice(-20).reverse().map(o=>[o.patient,o.tests.join(', '),money(o.price),money(o.cost),o.followup||'-',o.result?'রিপোর্ট রেডি':'পেন্ডিং']));
-$('nurseList').innerHTML=db.nurseUpdates.filter(n=>n.date===today()).map(n=>`<p><b>${n.name}</b> (${n.shift}) রোগী: ${n.patient||'-'} BP ${n.bp||'-'} Temp ${n.temp||'-'} Pulse ${n.pulse||'-'} SpO₂ ${n.spo2||'-'}<br>${n.note||''}</p><hr style="border-color:#234">`).join('')||'<p>আজ কোনো আপডেট নেই</p>';
-$('rOrder').innerHTML=db.testOrders.map(o=>`<option value="${o.id}">${o.patient} — ${o.tests.join(', ')} (${o.date})</option>`).join('');
-$('ledgerList').innerHTML=table(['ধরন','খাত','পরিমাণ','নোট'],db.ledger.filter(l=>l.date===today()).map(l=>[l.type==='income'?'আয়':'খরচ',l.category,money(l.amount),l.note||'']));
-$('partnerList').innerHTML=partnerTable(t.profit)+`<p style="margin-top:8px">এই মাসের লাভ: <b>${money(monthProfit())}</b></p>`;
-if(db.clinic[0]){$('cName').value=db.clinic[0].name||'';$('cAddr').value=db.clinic[0].address||'';$('cPhone').value=db.clinic[0].phone||''}}
-function table(h,rows){return rows.length?`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c??''}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p>কোনো ডেটা নেই</p>'}
-function partnerTable(profit){return table(['পার্টনার','শেয়ার %','আজকের লাভের ভাগ'],db.partners.map(p=>[p.name,p.share+'%',money(profit*p.share/100)]))}
-function monthProfit(){let m=today().slice(0,7),days=[...new Set([...db.visits,...db.ledger,...db.testOrders].map(x=>x.date).filter(d=>d&&d.startsWith(m)))];return days.reduce((s,d)=>s+totals(d).profit,0)}
-function selectedTests(id){return [...$(id).selectedOptions].map(o=>db.tests.find(t=>t.id==o.value)).filter(Boolean)}
-function addVisit(){if(!$('pName').value)return alert('রোগীর নাম দিন');let ts=selectedTests('pTests'),fee=+$('pFee').value||0,total=fee+ts.reduce((s,t)=>s+t.price,0)-(+$('pDiscount').value||0);
-let v={id:Date.now(),date:today(),serial:db.visits.filter(x=>x.date===today()).length+1,name:$('pName').value,phone:$('pPhone').value,age:$('pAge').value,sex:$('pSex').value,doctor:$('pDoctor').value,fee,tests:ts.map(t=>t.name),total,paid:+$('pPaid').value||0};db.visits.push(v);
-if(ts.length)db.testOrders.push({id:Date.now()+1,date:today(),visitId:v.id,patient:v.name,tests:ts.map(t=>t.name),price:ts.reduce((s,t)=>s+t.price,0),cost:ts.reduce((s,t)=>s+t.cost,0),followup:'',note:'',result:'',comment:''});save();alert('সিরিয়াল '+v.serial+' — বিল '+money(total))}
-function addTest(){if(!$('tName').value)return;db.tests.push({id:Date.now(),name:$('tName').value,category:$('tCat').value,price:+$('tPrice').value||0,cost:+$('tCost').value||0});save()}
-function addDoctor(){if(!$('dName').value)return;db.staff.push({id:Date.now(),role:'doctor',name:$('dName').value,spec:$('dSpec').value,phone:$('dPhone').value,days:$('dDays').value,time:$('dTime').value,fee:+$('dFee').value||0});save()}
-function addOrder(){let v=db.visits.find(x=>x.id==$('oVisit').value);if(!v)return alert('আগে রিসেপশনে রোগী এন্ট্রি করুন');let ts=selectedTests('oTests');if(!ts.length)return alert('টেস্ট সিলেক্ট করুন');
-db.testOrders.push({id:Date.now(),date:today(),visitId:v.id,patient:v.name,tests:ts.map(t=>t.name),price:ts.reduce((s,t)=>s+t.price,0),cost:ts.reduce((s,t)=>s+t.cost,0),followup:$('oFollow').value,note:$('oNote').value,result:'',comment:''});save();alert('টেস্ট অর্ডার হয়েছে')}
-function addNurse(){db.nurseUpdates.push({id:Date.now(),date:today(),name:$('nName').value,shift:$('nShift').value,patient:$('nPatient').value,bp:$('nBP').value,temp:$('nTemp').value,pulse:$('nPulse').value,spo2:$('nSpo2').value,sugar:$('nSugar').value,note:$('nNote').value});save();alert('আপডেট সেভ হয়েছে')}
-function saveReport(){let o=db.testOrders.find(x=>x.id==$('rOrder').value);if(!o)return alert('অর্ডার নেই');o.result=$('rResult').value;o.comment=$('rComment').value;save();
-$('reportView').innerHTML=`<h3>${db.clinic[0]?.name||''}</h3><p>${db.clinic[0]?.address||''} ${db.clinic[0]?.phone||''}</p><hr><p><b>রোগী:</b> ${o.patient} &nbsp; <b>তারিখ:</b> ${o.date}</p><p><b>টেস্ট:</b> ${o.tests.join(', ')}</p><h4>রেজাল্ট</h4><pre style="white-space:pre-wrap;font-family:inherit">${o.result}</pre><p><b>মন্তব্য:</b> ${o.comment||'-'}</p><br><p>___________________<br>প্যাথলজিস্টের স্বাক্ষর</p>`}
-function printReport(){saveReport();window.print()}
+ /* emergency banner on every view */
+ let open=db.emergencies.filter(e=>e.status!=='সমাধান হয়েছে');
+ let banner=$('emgBanner');
+ if(open.length){banner.style.display='block';banner.innerHTML=`🚨 ${open.length}টি ইমার্জেন্সি টোকেন খোলা আছে! `+open.map(e=>`${esc(e.severity)} ${esc(e.patient)} — ${esc(e.reason)} (${esc(e.status)})`).join(' &nbsp;|&nbsp; ')+` <button class="small" onclick="show('emergency')">দেখুন</button>`}
+ else banner.style.display='none';
+ let pending=db.testOrders.filter(o=>!o.result).length,active=db.visits.filter(v=>v.status!=='ছাড়পত্র হয়েছে').length;
+ $('stats').innerHTML=[['আজকের রোগী',t.patients],['আজকের টেস্ট সংখ্যা',t.tests],['মোট বিল',money(t.bill)],['আয় (পরিশোধ+অন্যান্য)',money(t.income)],['বাকি',money(t.due)],['টেস্ট কস্টিং',money(t.cost)],['মোট খরচ',money(t.expense)],['আজকের লাভ',money(t.profit)],['চলমান রোগী',active],['পেন্ডিং রিপোর্ট',pending],['খোলা ইমার্জেন্সি',open.length]]
+  .map(x=>`<div class="card" style="margin:0"><label>${x[0]}</label><div class="stat">${x[1]}</div></div>`).join('');
+ $('dashEmg').innerHTML=open.length?open.map(emgHtml).join(''):'<p class="muted">কোনো ইমার্জেন্সি নেই ✅</p>';
+ let fu=[...db.prescriptions.filter(r=>r.followup&&r.followup>=today()).map(r=>({patient:r.patient,date:r.followup,note:r.advice})),
+         ...db.testOrders.filter(o=>o.followup&&o.followup>=today()).map(o=>({patient:o.patient,date:o.followup,note:o.note}))];
+ $('followups').innerHTML=fu.length?fu.map(o=>`<p>📌 ${esc(o.patient)} — ${o.date} ${esc(o.note||'')}</p>`).join(''):'<p class="muted">কোনো ফলোআপ নেই</p>';
+ $('dashPartners').innerHTML=partnerTable(t);
+ /* reception */
+ keepSelect('pDoctor',doctors().map(d=>`<option value="${esc(d.name)}">${esc(d.name)} ${d.spec?'— '+esc(d.spec):''}</option>`).join('')||'<option value="">আগে ডাক্তার ট্যাবে ডাক্তার যোগ করুন</option>');
+ keepSelect('pRefer','<option value="">কেউ না / সরাসরি</option>'+db.partners.map(p=>`<option value="${p.id}">${esc(p.name)} (ছাড় ${p.referralDiscountPct||0}%)</option>`).join(''));
+ renderTestPicker('rec');renderTestPicker('doc');
+ $('visitList').innerHTML=table(['টোকেন','রোগী','মোবাইল','ডাক্তার','টেস্টসমূহ','বিল','পরিশোধ','বাকি','স্ট্যাটাস',''],
+  db.visits.filter(v=>v.date===today()).map(v=>[`<span class="token">${esc(v.token)}</span>`,esc(v.name),esc(v.phone),esc(v.doctor),
+   visitTestItems(v).map(x=>esc(x.name)).join('<br>')||'-',money(visitTotal(v)),money(visitPaid(v)),money(Math.max(0,visitTotal(v)-visitPaid(v))),esc(v.status),
+   `<button class="small alt" onclick="printToken(${JSON.stringify(v.id)})">🖨️ টোকেন</button>`]));
+ $('testList').innerHTML=table(['টেস্ট','ক্যাটাগরি','দাম','কস্টিং','মার্জিন'],db.tests.map(x=>[esc(x.name),esc(x.category),money(x.price),money(x.cost),money(x.price-x.cost)]));
+ /* doctor */
+ $('doctorList').innerHTML=doctors().map(d=>`<p><b>${esc(d.name)}</b> <span class="pill">${esc(d.spec||'')}</span> ${esc(d.days||'')} ${esc(d.time||'')} ফি ${money(d.fee)} ${d.phone?`— <a href="tel:${esc(d.phone)}">📞 কল</a> <a href="https://wa.me/88${String(d.phone).replace(/\D/g,'').replace(/^88/,'')}" target="_blank">WhatsApp</a>`:''}</p>`).join('')||'<p class="muted">ডাক্তার যোগ করুন</p>';
+ keepSelect('docProfile',doctors().map(d=>`<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('')||'<option value="">ডাক্তার নেই</option>');
+ let myDoc=$('docProfile').value,myPatients=db.visits.filter(v=>v.doctor===myDoc&&v.date===today());
+ let myRx=db.prescriptions.filter(r=>r.doctor===myDoc);
+ $('docStats').innerHTML=[['আজ আমার রোগী',myPatients.length],['আমার প্রেসক্রিপশন (মোট)',myRx.length],['আজ টেস্ট অর্ডার',myRx.filter(r=>r.date===today()).reduce((s,r)=>s+(r.testItems||[]).length,0)],['ফলোআপ বাকি',myRx.filter(r=>r.followup&&r.followup>=today()).length]]
+  .map(x=>`<div class="card" style="margin:0"><label>${x[0]}</label><div class="stat">${x[1]}</div></div>`).join('');
+ $('docPatients').innerHTML=table(['টোকেন','রোগী','কন্ডিশন','টেস্ট','স্ট্যাটাস'],myPatients.map(v=>{
+  let rx=db.prescriptions.filter(r=>r.visitId===v.id).slice(-1)[0];
+  return[`<span class="token">${esc(v.token)}</span>`,esc(v.name),esc(rx?rx.condition:'— এখনো দেখা হয়নি'),visitTestItems(v).map(x=>esc(x.name)).join('<br>')||'-',esc(v.status)]}));
+ keepSelect('rxVisit',patientOptions());
+ $('rxList').innerHTML=db.prescriptions.slice().reverse().slice(0,30).map(r=>`<div class="logitem"><b>${esc(r.doctor)}</b> → <b>${esc(r.patient)}</b> <span class="muted">${esc(r.time)}</span><br>
+  <b>কন্ডিশন:</b> ${esc(r.condition||'-')}<br><b>ওষুধ:</b><br>${esc(r.meds||'-').replace(/\n/g,'<br>')}
+  ${r.testItems&&r.testItems.length?`<br><b>টেস্ট:</b> ${r.testItems.map(x=>esc(x.name)+' ('+money(x.price)+')').join(', ')}`:''}
+  ${r.advice?`<br><b>পরামর্শ:</b> ${esc(r.advice)}`:''}${r.followup?`<br><b>ফলোআপ:</b> ${r.followup}`:''}<br>
+  <button class="small alt" onclick="printRx(${JSON.stringify(r.id)})">🖨️ প্রেসক্রিপশন প্রিন্ট</button></div>`).join('')||'<p class="muted">এখনো প্রেসক্রিপশন নেই</p>';
+ $('orderList').innerHTML=table(['রোগী','টেস্টসমূহ (আলাদা)','দাম','কস্টিং','ফলোআপ','স্ট্যাটাস'],
+  db.testOrders.slice().reverse().slice(0,30).map(o=>[esc(o.patient),(o.testItems||[]).map(x=>esc(x.name)+' — '+money(x.price)).join('<br>'),money(o.price),money(o.cost),o.followup||'-',o.result?'✅ রিপোর্ট রেডি':'⏳ পেন্ডিং']));
+ /* nurse */
+ keepSelect('nVisit',patientOptions());
+ if(!$('nTime').value)$('nTime').value=new Date().toISOString().slice(0,16);
+ let nurseNames=[...new Set(db.nurseLogs.map(n=>n.name).filter(Boolean))];
+ keepSelect('nurseProfile',nurseNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')||'<option value="">এখনো লগ নেই</option>');
+ let myNurse=$('nurseProfile').value;
+ $('myNurseLog').innerHTML=db.nurseLogs.filter(n=>n.name===myNurse).slice().reverse().map(nurseHtml).join('')||'<p class="muted">এই নার্সের লগ নেই</p>';
+ let legacy=db.nurseUpdates.filter(n=>n.date===today()).map(n=>`<div class="logitem"><b>${esc(n.name)}</b> (${esc(n.shift)}) রোগী: ${esc(n.patient||'-')} BP ${esc(n.bp||'-')} Temp ${esc(n.temp||'-')} Pulse ${esc(n.pulse||'-')} SpO₂ ${esc(n.spo2||'-')}<br>${esc(n.note||'')}</div>`).join('');
+ $('nurseList').innerHTML=(db.nurseLogs.filter(n=>n.date===today()).slice().reverse().map(nurseHtml).join('')+legacy)||'<p class="muted">আজ কোনো আপডেট নেই</p>';
+ /* report / billing / emergency patient selects */
+ keepSelect('rOrder',db.testOrders.slice().reverse().map(o=>`<option value="${o.id}">${esc(o.patient)} — ${esc((o.tests||[]).join(', '))} (${o.date})</option>`).join('')||'<option value="">অর্ডার নেই</option>');
+ keepSelect('bVisit',patientOptions());keepSelect('eVisit','<option value="">— লিস্ট থেকে নয় —</option>'+patientOptions());
+ renderVoucher();
+ $('ledgerList').innerHTML=table(['ধরন','খাত','পরিমাণ','নোট'],db.ledger.filter(l=>l.date===today()).map(l=>[l.type==='income'?'আয়':'খরচ',esc(l.category),money(l.amount),esc(l.note||'')]));
+ /* partner */
+ keepSelect('partnerProfile',db.partners.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')||'<option value="">পার্টনার যোগ করুন</option>');
+ let me=db.partners.find(p=>String(p.id)===$('partnerProfile').value);
+ if(me){let c=partnerCalc(me,t);
+  $('partnerStats').innerHTML=[['আজকের রোগী (ক্লিনিক)',t.patients],['আজকের টেস্ট',t.tests],['চলমান রোগী / কাজের চাপ',active],['পেন্ডিং রিপোর্ট',pending],
+   ['আজকের কস্টিং (মোট খরচ)',money(t.expense)],['আজকের লাভ',money(t.profit)],['আমার শেয়ার '+(me.share||0)+'%',money(c.share)],
+   ['আমার কমিশন '+(me.commissionPct||0)+'%',money(c.commission)],['আমার রিকমেন্ডেড রোগী (আজ)',c.refToday.length],
+   ['রিকমেন্ডেড ছাড় দেওয়া হয়েছে (আজ)',money(c.discToday)],['আমার ছাড়ের হার',(me.referralDiscountPct||0)+'%'],['এই মাসের মোট লাভ',money(monthProfit())]]
+   .map(x=>`<div class="card" style="margin:0"><label>${x[0]}</label><div class="stat">${x[1]}</div></div>`).join('');
+  $('myReferrals').innerHTML=table(['তারিখ','রোগী','টোকেন','বিল','ছাড় %','ছাড় ৳','পরিশোধ'],
+   c.refs.slice().reverse().map(v=>[v.date,esc(v.name),esc(v.token),money(visitTotal(v)),(v.discountPct||0)+'%',money(v.discount||0),money(visitPaid(v))]));
+ }else{$('partnerStats').innerHTML='';$('myReferrals').innerHTML='<p class="muted">পার্টনার যোগ করুন</p>'}
+ $('partnerList').innerHTML=partnerTable(t)+`<p style="margin-top:8px">এই মাসের লাভ: <b>${money(monthProfit())}</b></p>`;
+ $('emgList').innerHTML=db.emergencies.slice().reverse().map(emgHtml).join('')||'<p class="muted">কোনো ইমার্জেন্সি টোকেন নেই</p>';
+ if(db.clinic[0]){$('cName').value=db.clinic[0].name||'';$('cAddr').value=db.clinic[0].address||'';$('cPhone').value=db.clinic[0].phone||''}}
+function nurseHtml(n){return `<div class="logitem"><b>${esc(n.name)}</b> <span class="pill">${esc(n.shift)}</span> <span class="pill gold">${esc(n.type)}</span>
+ <span class="muted">${esc(n.time)}</span><br><b>রোগী:</b> ${esc(n.patient)} ${n.token?`<span class="token">${esc(n.token)}</span>`:''}
+ ${n.med?`<br>💊 <b>ওষুধ:</b> ${esc(n.med)}`:''}${n.inj?`<br>💉 <b>ইনজেকশন:</b> ${esc(n.inj)}`:''}
+ ${n.advice?`<br>🗣️ <b>পরামর্শ:</b> ${esc(n.advice)}`:''}
+ ${(n.bp||n.temp||n.pulse||n.spo2||n.sugar)?`<br><span class="muted">BP ${esc(n.bp||'-')} • Temp ${esc(n.temp||'-')}°F • Pulse ${esc(n.pulse||'-')} • SpO₂ ${esc(n.spo2||'-')}% • Sugar ${esc(n.sugar||'-')}</span>`:''}
+ ${n.note?`<br>${esc(n.note)}`:''}</div>`}
+function emgHtml(e){return `<div class="logitem emg"><b>${esc(e.severity)}</b> <span class="pill red">${esc(e.status)}</span>
+ <b>${esc(e.patient)}</b> ${e.place?'• '+esc(e.place):''}<br>${esc(e.reason)}<br>
+ <span class="muted">তৈরি: ${esc(e.by)} (${esc(e.role)}) — ${esc(e.time)}${e.ackBy?` • দেখেছেন: ${esc(e.ackBy)} ${esc(e.ackTime||'')}`:''}${e.resolvedBy?` • সমাধান: ${esc(e.resolvedBy)} ${esc(e.resolvedTime||'')}`:''}</span><br>
+ ${e.status==='নতুন'?`<button class="small" onclick="ackEmg(${JSON.stringify(e.id)})">👀 দেখেছি (Acknowledge)</button>`:''}
+ ${e.status!=='সমাধান হয়েছে'?`<button class="small alt" onclick="resolveEmg(${JSON.stringify(e.id)})">✅ সমাধান হয়েছে</button>`:''}</div>`}
+function renderVoucher(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value);
+ if(!v){$('voucherView').innerHTML='<p class="muted">রোগী এন্ট্রি হলে এখানে A-to-Z ভাউচার দেখাবে।</p>';return}
+ let items=visitTestItems(v),sub=(v.fee||0)+items.reduce((s,t)=>s+t.price,0),total=visitTotal(v),paid=visitPaid(v),due=Math.max(0,total-paid);
+ let pays=db.payments.filter(p=>p.visitId===v.id);
+ $('voucherView').innerHTML=`<h3>${esc(db.clinic[0]?.name||'')} — বিলিং ভাউচার</h3>
+ <p><b>রোগী:</b> ${esc(v.name)} (${esc(v.age||'-')} বছর, ${esc(v.sex||'')}) <b>মোবাইল:</b> ${esc(v.phone||'-')}<br>
+ <b>টোকেন:</b> <span class="token">${esc(v.token)}</span> <b>ডাক্তার:</b> ${esc(v.doctor||'-')} <b>তারিখ:</b> ${v.date} <b>স্ট্যাটাস:</b> ${esc(v.status)}${v.dischargeDate?' ('+v.dischargeDate+')':''}
+ ${v.referredByName?`<br><b>রিকমেন্ড করেছেন:</b> ${esc(v.referredByName)}`:''}</p>
+ ${table(['#','খাত / টেস্ট','ক্যাটাগরি','পরিমাণ'],[['-','ডাক্তার ভিজিট ফি','',money(v.fee||0)],
+   ...items.map((x,i)=>[i+1,esc(x.name),esc(x.category||''),money(x.price)])])}
+ <p style="margin-top:8px">সাবটোটাল: <b>${money(sub)}</b>${v.discount?`<br>ছাড় ${v.discountPct||0}%: <b>− ${money(v.discount)}</b>`:''}
+ <br><span class="big">সর্বমোট বিল: ${money(total)}</span><br>পরিশোধিত: <b>${money(paid)}</b> &nbsp; <span style="color:${due?'#f87171':'#2dd4bf'}">বাকি: <b>${money(due)}</b></span></p>
+ <h3 style="margin-top:12px">পেমেন্ট হিস্ট্রি (কখন, কত, কীভাবে)</h3>
+ ${table(['সময়','ধরন','মাধ্যম','ট্রানজেকশন নং','গ্রহণকারী','পরিমাণ'],pays.map(p=>[esc(p.time||p.date),esc(p.type),esc(p.method),esc(p.txn||'-'),esc(p.by||'-'),money(p.amount)]))}`}
+/* ---- actions ---- */
+function doctorFee(){let d=doctors().find(x=>x.name===$('pDoctor').value);if(d&&d.fee)$('pFee').value=d.fee;recSummary()}
+function referDiscount(){let p=db.partners.find(x=>String(x.id)===$('pRefer').value);$('pDiscPct').value=p?(p.referralDiscountPct||0):0;recSummary()}
+function addVisit(){if(!$('pName').value.trim())return alert('রোগীর নাম দিন');
+ let doctor=$('pDoctor').value;if(!doctor)return alert('আগে ডাক্তার ট্যাবে ডাক্তার যোগ করে সিলেক্ট করুন — টোকেন ডাক্তার অনুযায়ী হবে');
+ let ts=picked('rec'),fee=+$('pFee').value||0,pct=Math.min(100,Math.max(0,+$('pDiscPct').value||0));
+ let sub=fee+ts.reduce((s,t)=>s+t.price,0),disc=Math.round(sub*pct/100),total=sub-disc;
+ let serial=db.visits.filter(x=>x.date===today()&&x.doctor===doctor).length+1;
+ let token=docPrefix(doctor)+'-'+serial;
+ let partner=db.partners.find(p=>String(p.id)===$('pRefer').value);
+ let v={id:Date.now(),date:today(),time:nowStr(),serial,token,name:$('pName').value.trim(),phone:$('pPhone').value,age:$('pAge').value,sex:$('pSex').value,
+  doctor,fee,tests:ts.map(t=>t.name),testItems:ts.map(t=>({name:t.name,category:t.category,price:t.price,cost:t.cost})),
+  discountPct:pct,discount:disc,referredBy:partner?partner.id:'',referredByName:partner?partner.name:'',total,paid:0,status:'চলমান'};
+ db.visits.push(v);
+ if(ts.length)db.testOrders.push({id:Date.now()+1,date:today(),visitId:v.id,patient:v.name,doctor,fromReception:true,tests:ts.map(t=>t.name),
+  testItems:v.testItems,price:ts.reduce((s,t)=>s+t.price,0),cost:ts.reduce((s,t)=>s+t.cost,0),followup:'',note:'',result:'',comment:''});
+ let paid=+$('pPaid').value||0;
+ if(paid>0)db.payments.push({id:Date.now()+2,visitId:v.id,date:today(),time:nowStr(),amount:paid,type:paid>=total?'চূড়ান্ত (Final)':'অগ্রিম (Advance)',method:$('pMethod').value,txn:$('pTxn').value,by:'রিসেপশন'});
+ sel.rec.clear();$('pName').value='';$('pPhone').value='';$('pPaid').value=0;$('pTxn').value='';
+ save();alert('✅ টোকেন: '+token+'\nডাক্তার: '+doctor+'\nমোট বিল: '+money(total)+'\nবাকি: '+money(Math.max(0,total-paid)));
+ if(confirm('টোকেন প্রিন্ট করবেন?'))printToken(v.id)}
+function addTest(){if(!$('tName').value.trim())return;db.tests.push({id:Date.now(),name:$('tName').value.trim(),category:$('tCat').value,price:+$('tPrice').value||0,cost:+$('tCost').value||0});$('tName').value='';save()}
+function addDoctor(){if(!$('dName').value.trim())return alert('ডাক্তারের নাম দিন');
+ db.staff.push({id:Date.now(),role:'doctor',name:$('dName').value.trim(),spec:$('dSpec').value,phone:$('dPhone').value,days:$('dDays').value,time:$('dTime').value,fee:+$('dFee').value||0});
+ $('dName').value='';save();alert('ডাক্তার যোগ হয়েছে — এখন রিসেপশনে টোকেন তৈরি করা যাবে')}
+function addPrescription(){let v=db.visits.find(x=>String(x.id)===$('rxVisit').value);if(!v)return alert('আগে রিসেপশনে রোগী এন্ট্রি করুন');
+ let doctor=$('docProfile').value||v.doctor,ts=picked('doc');
+ let rx={id:Date.now(),date:today(),time:nowStr(),visitId:v.id,patient:v.name,token:v.token,doctor,
+  condition:$('rxCondition').value,meds:$('rxMeds').value,advice:$('rxAdvice').value,followup:$('rxFollow').value,
+  testItems:ts.map(t=>({name:t.name,category:t.category,price:t.price,cost:t.cost}))};
+ db.prescriptions.push(rx);
+ if(ts.length)db.testOrders.push({id:Date.now()+1,date:today(),visitId:v.id,patient:v.name,doctor,tests:ts.map(t=>t.name),testItems:rx.testItems,
+  price:ts.reduce((s,t)=>s+t.price,0),cost:ts.reduce((s,t)=>s+t.cost,0),followup:rx.followup,note:rx.advice,result:'',comment:''});
+ sel.doc.clear();$('rxCondition').value='';$('rxMeds').value='';$('rxAdvice').value='';
+ save();alert('💊 প্রেসক্রিপশন সেভ হয়েছে'+(ts.length?'\n'+ts.length+'টি টেস্ট অর্ডার হয়েছে — মোট '+money(rx.testItems.reduce((s,t)=>s+t.price,0)):''));
+ if(confirm('প্রেসক্রিপশন প্রিন্ট করবেন?'))printRx(rx.id)}
+function addNurse(){if(!$('nName').value.trim())return alert('নার্সের নাম দিন');
+ let v=db.visits.find(x=>String(x.id)===$('nVisit').value);
+ let when=$('nTime').value?new Date($('nTime').value):new Date();
+ db.nurseLogs.push({id:Date.now(),date:today(),time:when.toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}),
+  name:$('nName').value.trim(),shift:$('nShift').value,visitId:v?v.id:'',patient:v?v.name:'-',token:v?v.token:'',
+  type:$('nType').value,med:$('nMed').value,inj:$('nInj').value,advice:$('nAdvice').value,
+  bp:$('nBP').value,temp:$('nTemp').value,pulse:$('nPulse').value,spo2:$('nSpo2').value,sugar:$('nSugar').value,note:$('nNote').value});
+ $('nMed').value='';$('nInj').value='';$('nAdvice').value='';$('nNote').value='';$('nTime').value='';
+ save();alert('📱 ডিউটি লগ সেভ হয়েছে')}
+function addPayment(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return alert('রোগী সিলেক্ট করুন');
+ let amt=+$('payAmount').value||0;if(amt<=0)return alert('পরিমাণ দিন');
+ db.payments.push({id:Date.now(),visitId:v.id,date:today(),time:nowStr(),amount:amt,type:$('payType').value,method:$('payMethod').value,txn:$('payTxn').value,by:$('payBy').value});
+ $('payAmount').value='';$('payTxn').value='';save();alert('পেমেন্ট যোগ হয়েছে — বাকি '+money(Math.max(0,visitTotal(v)-visitPaid(v))))}
+function discharge(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return;
+ let due=Math.max(0,visitTotal(v)-visitPaid(v));
+ if(!confirm(v.name+'-কে ছাড়পত্র দেবেন?'+(due?'\n⚠️ এখনো বাকি আছে: '+money(due):'\nবিল সম্পূর্ণ পরিশোধিত ✅')))return;
+ v.status='ছাড়পত্র হয়েছে';v.dischargeDate=today();save();alert('ছাড়পত্র সম্পন্ন')}
+function addEmergency(){if(!$('eReason').value.trim())return alert('সমস্যা লিখুন');
+ let v=db.visits.find(x=>String(x.id)===$('eVisit').value);
+ db.emergencies.push({id:Date.now(),date:today(),time:nowStr(),by:$('eBy').value||'অজানা',role:$('eRole').value,
+  visitId:v?v.id:'',patient:v?v.name+' ('+v.token+')':($('ePatient').value||'অজানা রোগী'),
+  place:$('ePlace').value,severity:$('eSev').value,reason:$('eReason').value.trim(),status:'নতুন'});
+ $('eReason').value='';save();show('emergency');alert('🚨 ইমার্জেন্সি টোকেন পাঠানো হয়েছে — ডাক্তার/অ্যাডমিন/ম্যানেজার সব ড্যাশবোর্ডে সতর্কবার্তা দেখাবে')}
+function ackEmg(id){let e=db.emergencies.find(x=>String(x.id)===String(id));if(!e)return;
+ e.status='দেখা হয়েছে';e.ackBy=prompt('কে দেখেছেন? (নাম)','ডাক্তার')||'ডাক্তার';e.ackTime=nowStr();save()}
+function resolveEmg(id){let e=db.emergencies.find(x=>String(x.id)===String(id));if(!e)return;
+ e.status='সমাধান হয়েছে';e.resolvedBy=prompt('কে সমাধান করেছেন? (নাম)','ডাক্তার')||'ডাক্তার';e.resolvedTime=nowStr();save()}
+function showReport(){let o=db.testOrders.find(x=>String(x.id)===$('rOrder').value);if(!o)return;
+ $('rResult').value=o.result||'';$('rComment').value=o.comment||'';renderReportView(o)}
+function renderReportView(o){$('reportView').innerHTML=`<h3>${esc(db.clinic[0]?.name||'')}</h3><p class="muted">${esc(db.clinic[0]?.address||'')} ${esc(db.clinic[0]?.phone||'')}</p><hr style="border-color:#345;margin:8px 0">
+ <p><b>রোগী:</b> ${esc(o.patient)} &nbsp; <b>তারিখ:</b> ${o.date} ${o.doctor?`&nbsp; <b>ডাক্তার:</b> ${esc(o.doctor)}`:''}</p>
+ <p><b>টেস্টসমূহ:</b><br>${(o.testItems||[]).map((x,i)=>`${i+1}. ${esc(x.name)}`).join('<br>')}</p>
+ <h4 style="margin-top:10px">রেজাল্ট</h4><pre style="white-space:pre-wrap;font-family:inherit">${esc(o.result||'— এখনো রেজাল্ট বসানো হয়নি')}</pre>
+ <p><b>মন্তব্য:</b> ${esc(o.comment||'-')}</p><br><p>___________________<br>প্যাথলজিস্টের স্বাক্ষর</p>`}
+function saveReport(){let o=db.testOrders.find(x=>String(x.id)===$('rOrder').value);if(!o)return alert('অর্ডার নেই');
+ o.result=$('rResult').value;o.comment=$('rComment').value;save();renderReportView(o);alert('রিপোর্ট সেভ হয়েছে')}
 function addLedger(){db.ledger.push({id:Date.now(),date:today(),type:$('lType').value,category:$('lCat').value,amount:+$('lAmount').value||0,note:$('lNote').value});save()}
-function addPartner(){db.partners.push({id:Date.now(),name:$('ptName').value,share:+$('ptShare').value||0,phone:$('ptPhone').value});save()}
+function addPartner(){if(!$('ptName').value.trim())return alert('পার্টনারের নাম দিন');
+ db.partners.push({id:Date.now(),name:$('ptName').value.trim(),share:+$('ptShare').value||0,commissionPct:+$('ptComm').value||0,referralDiscountPct:+$('ptDisc').value||0,phone:$('ptPhone').value});
+ $('ptName').value='';save();alert('পার্টনার যোগ হয়েছে')}
 function saveClinic(){db.clinic=[{name:$('cName').value,address:$('cAddr').value,phone:$('cPhone').value}];save()}
-function downloadBackup(){let out={...db,exportedAt:new Date().toISOString()};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='diagnostic-center-backup.json';a.click()}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{let d=JSON.parse(t);if(d.app!=='diagnostic-center-software')return alert('ভুল ফাইল');db=d;save();alert('রিস্টোর হয়েছে')})}
+function downloadBackup(){let out={...db,exportedAt:new Date().toISOString()};let a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='diagnostic-center-backup.json';a.click()}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{let d=JSON.parse(t);
+ if(d.app!=='diagnostic-center-software')return alert('ভুল ফাইল');localStorage.setItem('diagDB',JSON.stringify(d));location.reload()})}
+/* ---- print ---- */
+function printHtml(title,body){let w=window.open('','_blank');if(!w)return alert('পপআপ অনুমতি দিন');
+ w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>${esc(title)}</title>
+ <style>body{font-family:'Hind Siliguri',sans-serif;padding:28px;color:#111}h2{margin:0}.c{text-align:center}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #999;padding:7px;text-align:left}.token{font-size:44px;font-weight:800;border:3px solid #111;display:inline-block;padding:6px 26px;border-radius:12px}pre{white-space:pre-wrap;font-family:inherit}</style></head>
+ <body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+function clinicHead(){return `<div class="c"><h2>${esc(db.clinic[0]?.name||'')}</h2><p>${esc(db.clinic[0]?.address||'')} ${esc(db.clinic[0]?.phone||'')}</p></div><hr>`}
+function printToken(id){let v=db.visits.find(x=>String(x.id)===String(id));if(!v)return;
+ printHtml('টোকেন '+v.token,`${clinicHead()}<div class="c"><p>টোকেন নম্বর</p><div class="token">${esc(v.token)}</div>
+ <p style="font-size:19px"><b>${esc(v.doctor)}</b></p><p>রোগী: <b>${esc(v.name)}</b> • ${v.date} ${esc(v.time||'')}</p>
+ <p>টেস্ট: ${visitTestItems(v).map(x=>esc(x.name)).join(', ')||'নেই'}</p><p>মোট বিল: <b>${money(visitTotal(v))}</b> • পরিশোধ: ${money(visitPaid(v))} • বাকি: ${money(Math.max(0,visitTotal(v)-visitPaid(v)))}</p></div>`)}
+function printRx(id){let r=db.prescriptions.find(x=>String(x.id)===String(id));if(!r)return;
+ printHtml('প্রেসক্রিপশন',`${clinicHead()}<p><b>${esc(r.doctor)}</b> &nbsp; তারিখ: ${esc(r.time)}</p>
+ <p>রোগী: <b>${esc(r.patient)}</b> (টোকেন ${esc(r.token||'')})</p><p><b>কন্ডিশন:</b> ${esc(r.condition||'-')}</p>
+ <h3>Rx — ওষুধ</h3><pre>${esc(r.meds||'-')}</pre>
+ ${r.testItems&&r.testItems.length?`<h3>টেস্ট</h3><ol>${r.testItems.map(x=>`<li>${esc(x.name)} — ${money(x.price)}</li>`).join('')}</ol>`:''}
+ ${r.advice?`<p><b>পরামর্শ:</b> ${esc(r.advice)}</p>`:''}${r.followup?`<p><b>পরবর্তী ফলোআপ:</b> ${r.followup}</p>`:''}
+ <br><p>___________________<br>${esc(r.doctor)}-এর স্বাক্ষর</p>`)}
+function printReport(){let o=db.testOrders.find(x=>String(x.id)===$('rOrder').value);if(!o)return alert('অর্ডার নেই');
+ o.result=$('rResult').value;o.comment=$('rComment').value;save();
+ printHtml('রিপোর্ট',`${clinicHead()}<p>রোগী: <b>${esc(o.patient)}</b> &nbsp; তারিখ: ${o.date} ${o.doctor?'&nbsp; ডাক্তার: '+esc(o.doctor):''}</p>
+ <h3>টেস্টসমূহ</h3><ol>${(o.testItems||[]).map(x=>`<li>${esc(x.name)}</li>`).join('')}</ol>
+ <h3>রেজাল্ট</h3><pre>${esc(o.result||'-')}</pre><p><b>মন্তব্য:</b> ${esc(o.comment||'-')}</p>
+ <br><p>___________________<br>প্যাথলজিস্টের স্বাক্ষর</p>`)}
+function printVoucher(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return alert('রোগী সিলেক্ট করুন');
+ let items=visitTestItems(v),sub=(v.fee||0)+items.reduce((s,t)=>s+t.price,0),total=visitTotal(v),paid=visitPaid(v);
+ let pays=db.payments.filter(p=>p.visitId===v.id);
+ printHtml('বিলিং ভাউচার',`${clinicHead()}<h3 class="c">বিলিং ভাউচার (A-to-Z)</h3>
+ <p>রোগী: <b>${esc(v.name)}</b> (${esc(v.age||'-')} বছর, ${esc(v.sex||'')}) মোবাইল: ${esc(v.phone||'-')}<br>
+ টোকেন: <b>${esc(v.token)}</b> ডাক্তার: ${esc(v.doctor||'-')} তারিখ: ${v.date} স্ট্যাটাস: ${esc(v.status)}${v.referredByName?`<br>রিকমেন্ড করেছেন: ${esc(v.referredByName)}`:''}</p>
+ <table><tr><th>#</th><th>খাত / টেস্ট</th><th>পরিমাণ</th></tr>
+ <tr><td>-</td><td>ডাক্তার ভিজিট ফি</td><td>${money(v.fee||0)}</td></tr>
+ ${items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${money(x.price)}</td></tr>`).join('')}
+ <tr><td></td><td>সাবটোটাল</td><td>${money(sub)}</td></tr>
+ ${v.discount?`<tr><td></td><td>ছাড় ${v.discountPct||0}%</td><td>− ${money(v.discount)}</td></tr>`:''}
+ <tr><td></td><td><b>সর্বমোট বিল</b></td><td><b>${money(total)}</b></td></tr></table>
+ <h3>পেমেন্ট হিস্ট্রি</h3>
+ <table><tr><th>সময়</th><th>ধরন</th><th>মাধ্যম</th><th>ট্রানজেকশন নং</th><th>পরিমাণ</th></tr>
+ ${pays.map(p=>`<tr><td>${esc(p.time||p.date)}</td><td>${esc(p.type)}</td><td>${esc(p.method)}</td><td>${esc(p.txn||'-')}</td><td>${money(p.amount)}</td></tr>`).join('')||'<tr><td colspan="5">কোনো পেমেন্ট নেই</td></tr>'}</table>
+ <p>পরিশোধিত: <b>${money(paid)}</b> &nbsp; বাকি: <b>${money(Math.max(0,total-paid))}</b></p>
+ <br><p>___________________ &nbsp;&nbsp;&nbsp; ___________________<br>গ্রহণকারীর স্বাক্ষর &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; রোগী/স্বজনের স্বাক্ষর</p>`)}
 show('dashboard');render();
 </script></body></html>
