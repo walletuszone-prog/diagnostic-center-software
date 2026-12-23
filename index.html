@@ -33,11 +33,63 @@ a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-wei
 .logitem.emg{border-left-color:#ef4444;background:#2a0f14}
 .token{display:inline-block;background:#f5c542;color:#111;font-weight:800;border-radius:8px;padding:2px 10px}
 @media(max-width:640px){h1{font-size:20px}.stat{font-size:21px}table{font-size:13px}}
+
+/* AUTH + SECURITY */
+#authOverlay{position:fixed;inset:0;z-index:100;background:radial-gradient(900px 500px at 80% -10%,#134e4a88,transparent),linear-gradient(160deg,#071426,#0a1f3d 60%,#073b3a);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.authCard{width:100%;max-width:440px;background:linear-gradient(160deg,#102a4dee,#0b1e38f2);border:1px solid #2dd4bf55;border-radius:22px;padding:28px 24px;box-shadow:0 24px 60px #000a}
+.authCard h1{font-size:26px;text-align:center}.authCard .sub{text-align:center;margin:6px 0 18px}
+.authTabs{display:flex;gap:8px;margin-bottom:16px}.authTabs button{flex:1;background:#081a31;color:#bcd;border:1px solid #345}
+.authTabs button.on{background:linear-gradient(90deg,#d4af37,#f5c542);color:#111}
+.hp{position:absolute!important;left:-9999px!important;opacity:0;height:0;overflow:hidden}
+.strength{height:8px;background:#081a31;border-radius:99px;overflow:hidden;margin:-6px 0 10px}.strength div{height:100%;width:0;transition:.3s}
+#authMsg{min-height:22px;text-align:center;font-weight:600;margin:8px 0}
+#demoBanner{display:none;background:#713f12;color:#fde68a;padding:10px 16px;text-align:center;font-weight:600}
+#userBar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#syncState{font-size:13px;color:#2dd4bf}
 </style></head><body>
+
+<div id="authOverlay"><div class="authCard">
+<h1>🏥 Diagnostic <span style="color:#2dd4bf">Center</span></h1>
+<p class="sub">স্বাগতম — লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন</p>
+<div class="authTabs"><button id="tabLogin" class="on" onclick="authMode('login')">🔐 লগইন</button><button id="tabSignup" onclick="authMode('signup')">✨ নতুন অ্যাকাউন্ট</button></div>
+<form id="authForm" autocomplete="on" onsubmit="return submitAuth(event)">
+<div id="signupFields" style="display:none">
+<label>আপনার নাম*</label><input id="aName" autocomplete="name" maxlength="80">
+<label>ক্লিনিক / ডায়াগনস্টিক সেন্টারের নাম*</label><input id="aClinic" maxlength="120">
+<label>আপনার ভূমিকা (Role)*</label><select id="aRole">
+<option value="admin">👑 অ্যাডমিন / মালিক</option><option value="manager">🧑‍💼 ম্যানেজার</option>
+<option value="reception">🧾 রিসেপশন</option><option value="doctor">👨‍⚕️ ডাক্তার</option>
+<option value="nurse">👩‍⚕️ নার্স</option><option value="partner">🤝 পার্টনার / শেয়ারহোল্ডার</option></select></div>
+<label>ইমেইল*</label><input id="aEmail" type="email" autocomplete="email" required maxlength="120">
+<label>পাসওয়ার্ড*</label><input id="aPass" type="password" autocomplete="current-password" required oninput="passStrength()">
+<div class="strength"><div id="strengthBar"></div></div><p class="muted" id="strengthTxt"></p>
+<div class="hp" aria-hidden="true"><label>ওয়েবসাইট</label><input id="aWebsite" tabindex="-1" autocomplete="off"></div>
+<label id="captchaLabel">🤖 বট চেক: ?</label><input id="aCaptcha" inputmode="numeric" placeholder="উত্তর লিখুন" required>
+<div id="authMsg"></div>
+<button id="authBtn" type="submit" style="width:100%;font-size:17px;padding:14px">লগইন করুন</button>
+</form>
+<p id="forgotLink" style="text-align:center;margin-top:12px"><a href="#" onclick="showForgot();return false">পাসওয়ার্ড ভুলে গেছেন?</a></p>
+<div id="forgotBox" style="display:none">
+<h3 style="text-align:center">🔑 পাসওয়ার্ড রিসেট</h3>
+<p class="muted" style="text-align:center;margin-bottom:12px">আপনার অ্যাকাউন্টের ইমেইল দিন — রিসেট লিংক পাঠানো হবে।</p>
+<label>ইমেইল*</label><input id="fEmail" type="email" autocomplete="email" maxlength="120">
+<div id="forgotMsg" style="min-height:22px;text-align:center;font-weight:600;margin:8px 0"></div>
+<button style="width:100%;font-size:16px;padding:13px" onclick="sendReset()">📧 রিসেট লিংক পাঠান</button>
+<p style="text-align:center;margin-top:12px"><a href="#" onclick="backToLogin();return false">← লগইনে ফিরুন</a></p></div>
+<div id="resetBox" style="display:none">
+<h3 style="text-align:center">🔐 নতুন পাসওয়ার্ড সেট করুন</h3>
+<label>নতুন পাসওয়ার্ড*</label><input id="rPass" type="password" autocomplete="new-password" oninput="resetStrength()">
+<div class="strength"><div id="resetBar"></div></div><p class="muted" id="resetTxt"></p>
+<label>আবার লিখুন*</label><input id="rPass2" type="password" autocomplete="new-password">
+<div id="resetMsg" style="min-height:22px;text-align:center;font-weight:600;margin:8px 0"></div>
+<button style="width:100%;font-size:16px;padding:13px" onclick="setNewPassword()">✅ পাসওয়ার্ড বদলান</button></div>
+<p class="muted" style="text-align:center;margin-top:14px">🔒 আপনার ডেটা সুরক্ষিত — শুধু আপনার ক্লিনিকের অ্যাকাউন্টেই দেখা যাবে।<br>৩০ মিনিট নিষ্ক্রিয় থাকলে অটো লগআউট হবে।</p>
+</div></div>
+<div id="demoBanner">⚠️ ডেমো মোড: Supabase CONFIG দেওয়া হয়নি — ডেটা শুধু এই ব্রাউজারেই থাকবে। আসল ব্যবহারের আগে README অনুযায়ী Supabase যুক্ত করুন।</div>
 <header><h1>🏥 Diagnostic <span>Center</span> Software</h1>
 <p class="sub">রিসেপশন টোকেন • ডাক্তার প্রেসক্রিপশন • নার্স ডিউটি লগ • রিপোর্ট • বিলিং ভাউচার • পার্টনার ড্যাশবোর্ড</p>
 <p id="clinicName" class="sub"></p>
-<button class="danger" onclick="show('emergency')">🚨 ইমার্জেন্সি টোকেন তৈরি করুন</button></header>
+<button class="danger" onclick="show('emergency')">🚨 ইমার্জেন্সি টোকেন তৈরি করুন</button><div id="userBar"><span id="userInfo"></span><span id="syncState"></span><button class="alt small" onclick="logout()">🚪 লগআউট</button></div></header>
 <div id="emgBanner"></div>
 <div class="wrap">
 
@@ -157,6 +209,7 @@ a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-wei
 <div class="card"><h3>ক্লিনিক সেটিংস</h3><div class="row"><div><label>ক্লিনিকের নাম</label><input id="cName"></div>
 <div><label>ঠিকানা</label><input id="cAddr"></div><div><label>মোবাইল</label><input id="cPhone"></div></div>
 <button class="alt" onclick="saveClinic()">সেভ</button></div>
+<div class="card"><h3>🛡️ অডিট লগ (লগইন ও গুরুত্বপূর্ণ কাজ)</h3><div id="auditList"></div></div>
 <div class="card"><h3>💾 ব্যাকআপ</h3><p>সব ডেটা JSON ফাইলে ডাউনলোড / রিস্টোর করুন।</p><br>
 <button onclick="downloadBackup()">⬇️ ব্যাকআপ ডাউনলোড</button>
 <label style="display:inline-block;margin-left:10px">রিস্টোর: <input type="file" accept=".json" onchange="restoreBackup(event)" style="width:auto"></label></div></section>
@@ -175,7 +228,20 @@ a{color:#2dd4bf}.muted{color:#9db4d0;font-size:13px}.big{font-size:20px;font-wei
 <div class="card"><h3>ইমার্জেন্সি টোকেন লিস্ট</h3><div id="emgList"></div></div></section>
 </div>
 <nav id="nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ============================================================
+   ⚙️ CONFIG — Supabase প্রজেক্টের তথ্য এখানে বসান (README দেখুন)
+   Supabase Dashboard → Settings → API থেকে URL ও anon key নিন।
+   খালি রাখলে ডেমো মোড (localStorage) চলবে।
+   ⚠️ anon key ব্রাউজারে থাকা নিরাপদ — আসল সুরক্ষা RLS policy দেয়।
+   কখনোই service_role key এখানে বসাবেন না!
+============================================================ */
+const CONFIG={
+  SUPABASE_URL:'https://tmeprnajumekggtuqygx.supabase.co',        // যেমন: 'https://abcdefgh.supabase.co'
+  SUPABASE_ANON_KEY:'sb_publishable_YeNxs26wJKNtbwWpRgDMKg_406gr6ye'    // যেমন: 'eyJhbGciOi...'
+};
+
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString('en-CA');
 const nowStr=()=>new Date().toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'});
@@ -191,7 +257,7 @@ db.visits.forEach(v=>{v.testItems=v.testItems||(v.tests||[]).map(n=>{let t=db.te
 v.discount=v.discount||0;v.discountPct=v.discountPct||0;v.referredBy=v.referredBy||'';v.token=v.token||('#'+(v.serial||''));v.status=v.status||'চলমান';
 if(v.paid&&!db.payments.some(p=>p.visitId===v.id))db.payments.push({id:'legacy'+v.id,visitId:v.id,date:v.date,time:v.date,amount:v.paid,type:'অগ্রিম (Advance)',method:'নগদ (Cash)',txn:'',by:''})});
 db.testOrders.forEach(o=>{o.testItems=o.testItems||(o.tests||[]).map(n=>{let t=db.tests.find(x=>x.name===n);return{name:n,price:t?t.price:0,cost:t?t.cost:0,category:t?t.category:''}})});
-function save(){localStorage.setItem('diagDB',JSON.stringify(db));render()}
+function save(){localStorage.setItem('diagDB',JSON.stringify(db));render();queueSync()}
 const tabs=[['dashboard','📊 ড্যাশবোর্ড'],['reception','🧾 রিসেপশন'],['doctor','👨‍⚕️ ডাক্তার'],['nurse','👩‍⚕️ নার্স'],['report','🧪 রিপোর্ট'],['billing','🧾 বিলিং'],['accounts','💰 হিসাব'],['partner','🤝 পার্টনার'],['emergency','🚨 ইমার্জেন্সি']];
 $('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('');
 function show(id){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));window.scrollTo(0,0)}
@@ -255,6 +321,7 @@ function render(){let t=totals(today());$('clinicName').textContent=db.clinic[0]
          ...db.testOrders.filter(o=>o.followup&&o.followup>=today()).map(o=>({patient:o.patient,date:o.followup,note:o.note}))];
  $('followups').innerHTML=fu.length?fu.map(o=>`<p>📌 ${esc(o.patient)} — ${o.date} ${esc(o.note||'')}</p>`).join(''):'<p class="muted">কোনো ফলোআপ নেই</p>';
  $('dashPartners').innerHTML=partnerTable(t);
+ if($('auditList'))$('auditList').innerHTML=(db.auditLog||[]).slice(-30).reverse().map(a=>`<div class="logitem"><b>${esc(a.action)}</b> — ${esc(a.by||'')} <span class="muted">${esc(a.time||'')}</span></div>`).join('')||'<p class="muted">কোনো অডিট এন্ট্রি নেই</p>';
  /* reception */
  keepSelect('pDoctor',doctors().map(d=>`<option value="${esc(d.name)}">${esc(d.name)} ${d.spec?'— '+esc(d.spec):''}</option>`).join('')||'<option value="">আগে ডাক্তার ট্যাবে ডাক্তার যোগ করুন</option>');
  keepSelect('pRefer','<option value="">কেউ না / সরাসরি</option>'+db.partners.map(p=>`<option value="${p.id}">${esc(p.name)} (ছাড় ${p.referralDiscountPct||0}%)</option>`).join(''));
@@ -339,7 +406,7 @@ function renderVoucher(){let v=db.visits.find(x=>String(x.id)===$('bVisit').valu
 /* ---- actions ---- */
 function doctorFee(){let d=doctors().find(x=>x.name===$('pDoctor').value);if(d&&d.fee)$('pFee').value=d.fee;recSummary()}
 function referDiscount(){let p=db.partners.find(x=>String(x.id)===$('pRefer').value);$('pDiscPct').value=p?(p.referralDiscountPct||0):0;recSummary()}
-function addVisit(){if(!$('pName').value.trim())return alert('রোগীর নাম দিন');
+function addVisit(){audit('রোগী এন্ট্রি / টোকেন');if(!$('pName').value.trim())return alert('রোগীর নাম দিন');
  let doctor=$('pDoctor').value;if(!doctor)return alert('আগে ডাক্তার ট্যাবে ডাক্তার যোগ করে সিলেক্ট করুন — টোকেন ডাক্তার অনুযায়ী হবে');
  let ts=picked('rec'),fee=+$('pFee').value||0,pct=Math.min(100,Math.max(0,+$('pDiscPct').value||0));
  let sub=fee+ts.reduce((s,t)=>s+t.price,0),disc=Math.round(sub*pct/100),total=sub-disc;
@@ -361,7 +428,7 @@ function addTest(){if(!$('tName').value.trim())return;db.tests.push({id:Date.now
 function addDoctor(){if(!$('dName').value.trim())return alert('ডাক্তারের নাম দিন');
  db.staff.push({id:Date.now(),role:'doctor',name:$('dName').value.trim(),spec:$('dSpec').value,phone:$('dPhone').value,days:$('dDays').value,time:$('dTime').value,fee:+$('dFee').value||0});
  $('dName').value='';save();alert('ডাক্তার যোগ হয়েছে — এখন রিসেপশনে টোকেন তৈরি করা যাবে')}
-function addPrescription(){let v=db.visits.find(x=>String(x.id)===$('rxVisit').value);if(!v)return alert('আগে রিসেপশনে রোগী এন্ট্রি করুন');
+function addPrescription(){audit('প্রেসক্রিপশন');let v=db.visits.find(x=>String(x.id)===$('rxVisit').value);if(!v)return alert('আগে রিসেপশনে রোগী এন্ট্রি করুন');
  let doctor=$('docProfile').value||v.doctor,ts=picked('doc');
  let rx={id:Date.now(),date:today(),time:nowStr(),visitId:v.id,patient:v.name,token:v.token,doctor,
   condition:$('rxCondition').value,meds:$('rxMeds').value,advice:$('rxAdvice').value,followup:$('rxFollow').value,
@@ -372,7 +439,7 @@ function addPrescription(){let v=db.visits.find(x=>String(x.id)===$('rxVisit').v
  sel.doc.clear();$('rxCondition').value='';$('rxMeds').value='';$('rxAdvice').value='';
  save();alert('💊 প্রেসক্রিপশন সেভ হয়েছে'+(ts.length?'\n'+ts.length+'টি টেস্ট অর্ডার হয়েছে — মোট '+money(rx.testItems.reduce((s,t)=>s+t.price,0)):''));
  if(confirm('প্রেসক্রিপশন প্রিন্ট করবেন?'))printRx(rx.id)}
-function addNurse(){if(!$('nName').value.trim())return alert('নার্সের নাম দিন');
+function addNurse(){audit('নার্স ডিউটি লগ');if(!$('nName').value.trim())return alert('নার্সের নাম দিন');
  let v=db.visits.find(x=>String(x.id)===$('nVisit').value);
  let when=$('nTime').value?new Date($('nTime').value):new Date();
  db.nurseLogs.push({id:Date.now(),date:today(),time:when.toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}),
@@ -381,15 +448,15 @@ function addNurse(){if(!$('nName').value.trim())return alert('নার্সে
   bp:$('nBP').value,temp:$('nTemp').value,pulse:$('nPulse').value,spo2:$('nSpo2').value,sugar:$('nSugar').value,note:$('nNote').value});
  $('nMed').value='';$('nInj').value='';$('nAdvice').value='';$('nNote').value='';$('nTime').value='';
  save();alert('📱 ডিউটি লগ সেভ হয়েছে')}
-function addPayment(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return alert('রোগী সিলেক্ট করুন');
+function addPayment(){audit('পেমেন্ট গ্রহণ');let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return alert('রোগী সিলেক্ট করুন');
  let amt=+$('payAmount').value||0;if(amt<=0)return alert('পরিমাণ দিন');
  db.payments.push({id:Date.now(),visitId:v.id,date:today(),time:nowStr(),amount:amt,type:$('payType').value,method:$('payMethod').value,txn:$('payTxn').value,by:$('payBy').value});
  $('payAmount').value='';$('payTxn').value='';save();alert('পেমেন্ট যোগ হয়েছে — বাকি '+money(Math.max(0,visitTotal(v)-visitPaid(v))))}
-function discharge(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return;
+function discharge(){audit('ছাড়পত্র');let v=db.visits.find(x=>String(x.id)===$('bVisit').value);if(!v)return;
  let due=Math.max(0,visitTotal(v)-visitPaid(v));
  if(!confirm(v.name+'-কে ছাড়পত্র দেবেন?'+(due?'\n⚠️ এখনো বাকি আছে: '+money(due):'\nবিল সম্পূর্ণ পরিশোধিত ✅')))return;
  v.status='ছাড়পত্র হয়েছে';v.dischargeDate=today();save();alert('ছাড়পত্র সম্পন্ন')}
-function addEmergency(){if(!$('eReason').value.trim())return alert('সমস্যা লিখুন');
+function addEmergency(){audit('🚨 ইমার্জেন্সি টোকেন');if(!$('eReason').value.trim())return alert('সমস্যা লিখুন');
  let v=db.visits.find(x=>String(x.id)===$('eVisit').value);
  db.emergencies.push({id:Date.now(),date:today(),time:nowStr(),by:$('eBy').value||'অজানা',role:$('eRole').value,
   visitId:v?v.id:'',patient:v?v.name+' ('+v.token+')':($('ePatient').value||'অজানা রোগী'),
@@ -457,5 +524,182 @@ function printVoucher(){let v=db.visits.find(x=>String(x.id)===$('bVisit').value
  ${pays.map(p=>`<tr><td>${esc(p.time||p.date)}</td><td>${esc(p.type)}</td><td>${esc(p.method)}</td><td>${esc(p.txn||'-')}</td><td>${money(p.amount)}</td></tr>`).join('')||'<tr><td colspan="5">কোনো পেমেন্ট নেই</td></tr>'}</table>
  <p>পরিশোধিত: <b>${money(paid)}</b> &nbsp; বাকি: <b>${money(Math.max(0,total-paid))}</b></p>
  <br><p>___________________ &nbsp;&nbsp;&nbsp; ___________________<br>গ্রহণকারীর স্বাক্ষর &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; রোগী/স্বজনের স্বাক্ষর</p>`)}
+
+/* ============================================================
+   🔐 AUTH + DATABASE (Supabase) + SECURITY LAYERS
+   - Bot check: honeypot + math captcha + minimum fill time
+   - Rate limit: 5 বার ভুল লগইন = ৫ মিনিট লক
+   - Password: কমপক্ষে ৮ অক্ষর, অক্ষর+সংখ্যা মিশ্রণ, strength meter
+   - XSS: সব ইউজার ইনপুট esc() দিয়ে escape করে দেখানো হয়
+   - Session: ৩০ মিনিট নিষ্ক্রিয়তায় অটো লগআউট
+   - Audit log: লগইন/লগআউট/গুরুত্বপূর্ণ কাজ রেকর্ড হয়
+============================================================ */
+const clean=s=>String(s??'').replace(/[<>"'`]/g,'').trim().slice(0,500);
+const sbReady=()=>!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase);
+let sb=null;if(sbReady())sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+let currentUser=null,authIsSignup=false,formOpenedAt=Date.now(),captchaAns=0,syncTimer=null,realtimeCh=null,lastActivity=Date.now();
+const ROLE_TABS={admin:['dashboard','reception','doctor','nurse','report','billing','accounts','partner','emergency'],
+ manager:['dashboard','reception','doctor','nurse','report','billing','accounts','partner','emergency'],
+ reception:['dashboard','reception','report','billing','emergency'],
+ doctor:['dashboard','doctor','report','emergency'],
+ nurse:['dashboard','nurse','emergency'],
+ partner:['dashboard','partner','accounts']};
+const ROLE_BN={admin:'👑 অ্যাডমিন',manager:'🧑‍💼 ম্যানেজার',reception:'🧾 রিসেপশন',doctor:'👨‍⚕️ ডাক্তার',nurse:'👩‍⚕️ নার্স',partner:'🤝 পার্টনার'};
+function newCaptcha(){let a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);captchaAns=a+b;
+ $('captchaLabel').textContent=`🤖 বট চেক: ${a} + ${b} = কত?`;$('aCaptcha').value='';formOpenedAt=Date.now()}
+function authMode(m){authIsSignup=(m==='signup');$('signupFields').style.display=authIsSignup?'block':'none';
+ $('tabLogin').classList.toggle('on',!authIsSignup);$('tabSignup').classList.toggle('on',authIsSignup);
+ $('authBtn').textContent=authIsSignup?'✨ অ্যাকাউন্ট খুলুন':'লগইন করুন';
+ $('aPass').autocomplete=authIsSignup?'new-password':'current-password';$('forgotLink').style.display=authIsSignup?'none':'block';authMsg('');newCaptcha();passStrength()}
+function authMsg(t,ok){let e=$('authMsg');e.textContent=t;e.style.color=ok?'#2dd4bf':'#fca5a5'}
+function passStrength(){let p=$('aPass').value,score=0;
+ if(p.length>=8)score++;if(p.length>=12)score++;if(/[a-zA-Z]/.test(p)&&/\d/.test(p))score++;if(/[^a-zA-Z0-9]/.test(p))score++;
+ let bar=$('strengthBar'),labels=['','দুর্বল 🔴','মোটামুটি 🟠','ভালো 🟡','শক্তিশালী 🟢'];
+ bar.style.width=(score*25)+'%';bar.style.background=['','#ef4444','#f97316','#f5c542','#2dd4bf'][score];
+ $('strengthTxt').textContent=p?('পাসওয়ার্ড শক্তি: '+labels[score]+(authIsSignup?' (কমপক্ষে ৮ অক্ষর, অক্ষর+সংখ্যা)':'')):'';return score}
+function lockState(){try{return JSON.parse(localStorage.getItem('diagLock')||'{"fails":0,"until":0}')}catch(e){return{fails:0,until:0}}}
+function recordFail(){let l=lockState();l.fails++;if(l.fails>=5){l.until=Date.now()+5*60*1000;l.fails=0}localStorage.setItem('diagLock',JSON.stringify(l));return l}
+async function sha256(t){let h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('diag$'+t));
+ return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function submitAuth(ev){ev.preventDefault();
+ /* --- bot checks --- */
+ if($('aWebsite').value){authMsg('⛔ সন্দেহজনক অনুরোধ আটকানো হয়েছে');return false}           // honeypot
+ if(Date.now()-formOpenedAt<3000){authMsg('⏳ একটু ধীরে ফর্মটি পূরণ করুন');return false}          // too fast = bot
+ if(+$('aCaptcha').value!==captchaAns){authMsg('🤖 বট চেকের উত্তর ভুল — আবার চেষ্টা করুন');newCaptcha();return false}
+ let lock=lockState();
+ if(Date.now()<lock.until){authMsg(`🔒 অনেকবার ভুল চেষ্টা — ${Math.ceil((lock.until-Date.now())/60000)} মিনিট পর আবার চেষ্টা করুন`);return false}
+ let email=clean($('aEmail').value).toLowerCase(),pass=$('aPass').value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg('সঠিক ইমেইল দিন');return false}
+ if(authIsSignup&&!(pass.length>=8&&/[a-zA-Z]/.test(pass)&&/\d/.test(pass))){
+   authMsg('পাসওয়ার্ড কমপক্ষে ৮ অক্ষর এবং অক্ষর+সংখ্যা মিশ্র হতে হবে');return false}
+ $('authBtn').disabled=true;authMsg('⏳ অপেক্ষা করুন…',true);
+ try{
+  if(sb){ /* ---- Supabase mode ---- */
+   if(authIsSignup){
+    let name=clean($('aName').value),clinic=clean($('aClinic').value),role=$('aRole').value;
+    if(!name||!clinic){authMsg('নাম ও ক্লিনিকের নাম দিন');return false}
+    let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,clinic,role}}});
+    if(error)throw error;
+    if(!data.session){authMode('login');authMsg('📧 ইমেইলে কনফার্মেশন লিংক পাঠানো হয়েছে — লিংকে ক্লিক করে তারপর লগইন করুন',true);return false}
+    await enterApp(userFromSb(data.user),true);
+   }else{
+    let{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error){recordFail();throw new Error('ইমেইল বা পাসওয়ার্ড ভুল')}
+    localStorage.removeItem('diagLock');await enterApp(userFromSb(data.user),false);
+   }
+  }else{ /* ---- Demo mode (localStorage) ---- */
+   let users={};try{users=JSON.parse(localStorage.getItem('diagUsers')||'{}')}catch(e){}
+   if(authIsSignup){
+    let name=clean($('aName').value),clinic=clean($('aClinic').value),role=$('aRole').value;
+    if(!name||!clinic){authMsg('নাম ও ক্লিনিকের নাম দিন');return false}
+    if(users[email]){authMsg('এই ইমেইলে অ্যাকাউন্ট আছে — লগইন করুন');return false}
+    users[email]={name,clinic,role,passHash:await sha256(pass)};
+    localStorage.setItem('diagUsers',JSON.stringify(users));
+    await enterApp({id:'demo:'+email,email,name,clinic,role},true);
+   }else{
+    let u=users[email];
+    if(!u||u.passHash!==await sha256(pass)){recordFail();authMsg('ইমেইল বা পাসওয়ার্ড ভুল (ডেমো মোডে আগে অ্যাকাউন্ট খুলুন)');newCaptcha();return false}
+    localStorage.removeItem('diagLock');
+    await enterApp({id:'demo:'+email,email,name:u.name,clinic:u.clinic,role:u.role},false);
+   }
+  }
+ }catch(err){authMsg('❌ '+(err.message||err));newCaptcha()}
+ finally{$('authBtn').disabled=false}
+ return false}
+function userFromSb(u){let m=u.user_metadata||{};return{id:u.id,email:u.email,name:m.name||u.email,clinic:m.clinic||'',role:m.role||'admin'}}
+function audit(action){db.auditLog=db.auditLog||[];db.auditLog.push({action,by:currentUser?currentUser.name+' ('+(ROLE_BN[currentUser.role]||currentUser.role)+')':'',time:nowStr()});
+ if(db.auditLog.length>500)db.auditLog=db.auditLog.slice(-500)}
+async function enterApp(user,isNew){
+ currentUser=user;lastActivity=Date.now();
+ localStorage.setItem('diagSession',JSON.stringify(user));
+ if(user.clinic&&(!db.clinic[0]||db.clinic[0].name==='আমার ডায়াগনস্টিক সেন্টার'))db.clinic[0]={...(db.clinic[0]||{}),name:user.clinic};
+ if(sb)await loadFromDb(isNew);
+ audit(isNew?'নতুন অ্যাকাউন্ট / প্রথম লগইন':'লগইন');
+ $('authOverlay').style.display='none';
+ $('demoBanner').style.display=sb?'none':'block';
+ $('userBar').style.display='flex';
+ $('userInfo').textContent=`👤 ${user.name} • ${ROLE_BN[user.role]||user.role} • ${user.clinic||''}`;
+ applyRoleTabs();save();
+ if(sb)subscribeRealtime();
+}
+function applyRoleTabs(){let allowed=ROLE_TABS[currentUser?.role]||ROLE_TABS.admin;
+ document.querySelectorAll('nav button').forEach(b=>b.style.display=allowed.includes(b.dataset.t)?'':'none');
+ show(allowed[0])}
+async function logout(){audit('লগআউট');save();
+ if(realtimeCh&&sb)sb.removeChannel(realtimeCh);
+ if(sb)await sb.auth.signOut();
+ currentUser=null;localStorage.removeItem('diagSession');
+ $('authOverlay').style.display='flex';$('userBar').style.display='none';authMode('login')}
+/* ---- Supabase data sync: whole app state as JSON in clinic_data ---- */
+function queueSync(){if(!sb||!currentUser)return;clearTimeout(syncTimer);
+ $('syncState').textContent='☁️ সেভ হচ্ছে…';syncTimer=setTimeout(syncToDb,800)}
+async function syncToDb(){if(!sb||!currentUser)return;
+ let{error}=await sb.from('clinic_data').upsert(
+  {owner_id:currentUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+ $('syncState').textContent=error?('⚠️ সিঙ্ক হয়নি: '+error.message):'☁️ ডেটাবেসে সেভ হয়েছে ✓'}
+async function loadFromDb(isNew){
+ let{data,error}=await sb.from('clinic_data').select('data').eq('owner_id',currentUser.id).maybeSingle();
+ if(error){$('syncState').textContent='⚠️ ডেটা লোড হয়নি: '+error.message;return}
+ if(data&&data.data&&data.data.tests){db=data.data;migrateDb();render()}
+ else await syncToDb(); /* first login: create row */
+}
+function migrateDb(){db.version=2;db.prescriptions=db.prescriptions||[];db.nurseLogs=db.nurseLogs||[];
+ db.payments=db.payments||[];db.emergencies=db.emergencies||[];db.auditLog=db.auditLog||[]}
+function subscribeRealtime(){if(!sb||!currentUser)return;
+ realtimeCh=sb.channel('clinic-'+currentUser.id)
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'clinic_data',filter:'owner_id=eq.'+currentUser.id},
+   payload=>{if(payload.new&&payload.new.data&&payload.new.data.tests){
+     db=payload.new.data;migrateDb();localStorage.setItem('diagDB',JSON.stringify(db));render();
+     $('syncState').textContent='☁️ অন্য ডিভাইস থেকে আপডেট এসেছে ✓'}})
+  .subscribe()}
+/* ---- session timeout: 30 min inactivity ---- */
+['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>lastActivity=Date.now(),{passive:true}));
+setInterval(()=>{if(currentUser&&Date.now()-lastActivity>30*60*1000){alert('🔒 ৩০ মিনিট নিষ্ক্রিয় থাকায় অটো লগআউট হয়েছে');logout()}},60000);
+
+/* ---- forgot password / reset ---- */
+function showForgot(){$('authForm').style.display='none';document.querySelector('.authTabs').style.display='none';
+ $('forgotLink').style.display='none';$('forgotBox').style.display='block';
+ $('fEmail').value=$('aEmail').value||'';$('forgotMsg').textContent=''}
+function backToLogin(){$('forgotBox').style.display='none';$('resetBox').style.display='none';
+ $('authForm').style.display='block';document.querySelector('.authTabs').style.display='flex';authMode('login')}
+async function sendReset(){let email=clean($('fEmail').value).toLowerCase(),m=$('forgotMsg');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.textContent='সঠিক ইমেইল দিন';m.style.color='#fca5a5';return}
+ if(!sb){m.textContent='⚠️ ডেমো মোডে ইমেইল রিসেট হয় না — Supabase যুক্ত করলে এই সুবিধা চালু হবে। ডেমো অ্যাকাউন্ট হলে নতুন ইমেইল দিয়ে অ্যাকাউন্ট খুলুন।';m.style.color='#fde68a';return}
+ m.textContent='⏳ পাঠানো হচ্ছে…';m.style.color='#bcd';
+ let{error}=await sb.auth.resetPasswordForEmail(email,
+   {redirectTo:location.origin+location.pathname});
+ m.textContent=error?('❌ '+error.message)
+   :'📧 রিসেট লিংক পাঠানো হয়েছে — ইমেইল চেক করুন (স্প্যাম ফোল্ডারও দেখুন)। লিংকে ক্লিক করলে নতুন পাসওয়ার্ড সেট করার স্ক্রিন আসবে।';
+ m.style.color=error?'#fca5a5':'#2dd4bf'}
+function showReset(){$('authOverlay').style.display='flex';$('authForm').style.display='none';
+ document.querySelector('.authTabs').style.display='none';$('forgotLink').style.display='none';
+ $('forgotBox').style.display='none';$('resetBox').style.display='block'}
+function resetStrength(){let p=$('rPass').value,score=0;
+ if(p.length>=8)score++;if(p.length>=12)score++;if(/[a-zA-Z]/.test(p)&&/\d/.test(p))score++;if(/[^a-zA-Z0-9]/.test(p))score++;
+ let bar=$('resetBar'),labels=['','দুর্বল 🔴','মোটামুটি 🟠','ভালো 🟡','শক্তিশালী 🟢'];
+ bar.style.width=(score*25)+'%';bar.style.background=['','#ef4444','#f97316','#f5c542','#2dd4bf'][score];
+ $('resetTxt').textContent=p?('পাসওয়ার্ড শক্তি: '+labels[score]+' (কমপক্ষে ৮ অক্ষর, অক্ষর+সংখ্যা)'):'';return score}
+async function setNewPassword(){let p=$('rPass').value,m=$('resetMsg');
+ if(!(p.length>=8&&/[a-zA-Z]/.test(p)&&/\d/.test(p))){
+   m.textContent='পাসওয়ার্ড কমপক্ষে ৮ অক্ষর এবং অক্ষর+সংখ্যা মিশ্র হতে হবে';m.style.color='#fca5a5';return}
+ if(p!==$('rPass2').value){m.textContent='দুটি পাসওয়ার্ড মিলছে না';m.style.color='#fca5a5';return}
+ if(!sb){m.textContent='⚠️ ডেমো মোডে পাসওয়ার্ড রিসেট হয় না';m.style.color='#fde68a';return}
+ m.textContent='⏳ সেভ হচ্ছে…';m.style.color='#bcd';
+ let{data,error}=await sb.auth.updateUser({password:p});
+ if(error){m.textContent='❌ '+error.message+' (লিংক মেয়াদোত্তীর্ণ হলে আবার রিসেট লিংক নিন)';m.style.color='#fca5a5';return}
+ history.replaceState(null,'',location.pathname);
+ m.textContent='✅ পাসওয়ার্ড বদলানো হয়েছে — এখন লগইন করুন';m.style.color='#2dd4bf';
+ await sb.auth.signOut();setTimeout(backToLogin,1500)}
+if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showReset()});
+/* ---- restore session on load ---- */
+(async function initAuth(){newCaptcha();migrateDb();
+ if(location.hash.includes('type=recovery')){showReset();return}
+ if(sb){let{data}=await sb.auth.getSession();
+   if(data.session){await enterApp(userFromSb(data.session.user),false);return}}
+ else{try{let u=JSON.parse(localStorage.getItem('diagSession')||'null');
+   if(u&&u.id){await enterApp(u,false);return}}catch(e){}}
+ $('authOverlay').style.display='flex';
+})();
+
 show('dashboard');render();
 </script></body></html>
